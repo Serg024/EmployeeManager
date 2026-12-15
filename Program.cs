@@ -1,6 +1,8 @@
 ﻿using EmployeeManager.Repositories;
 using EmployeeManager.Services;
 
+Console.OutputEncoding = System.Text.Encoding.UTF8;
+
 const string dataFile = "employees.csv";
 var repository = new FileEmployeeRepository(dataFile);
 var service = new EmployeeService(repository);
