@@ -1,5 +1,7 @@
 ﻿using EmployeeManager.Repositories;
 using EmployeeManager.Services;
+using System.Globalization;
+
 
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
@@ -106,16 +108,42 @@ while (true)
 
     static DateTime ReadDate(string prompt)
     {
+        // Список допустимых форматов — программа пробует каждый по очереди
+        string[] formats =
+        {
+        "dd.MM.yyyy",   // 15.12.1990
+        "dd.MM.yy",     // 15.12.90
+        "d.MM.yyyy",    // 5.12.1990
+        "d.M.yyyy",     // 5.6.1990
+        "dd/MM/yyyy",   // 15/12/1990
+        "d/M/yyyy",     // 5/6/1990
+        "yyyy-MM-dd"    // 1990-12-15
+    };
+
         while (true)
         {
             Console.Write(prompt);
             var input = Console.ReadLine();
-            if (DateTime.TryParse(input, out var date) && date <= DateTime.Today)
-                return date;
 
-            Console.WriteLine("Нужна дата в формате гггг-мм-дд, не из будущего. Попробуйте ещё раз.");
+            // Не совпал ни один формат — просим ещё раз
+            if (!DateTime.TryParseExact(input, formats,
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
+            {
+                Console.WriteLine("Не похоже на дату. Примеры: 15.12.1990, 15.12.90, 1990-12-15. Попробуйте ещё раз.");
+                continue;
+            }
+
+            // Дата из будущего — тоже просим ещё раз
+            if (date > DateTime.Today)
+            {
+                Console.WriteLine("Дата не может быть из будущего. Попробуйте ещё раз.");
+                continue;
+            }
+
+            return date;
         }
     }
+
     static string ReadNonEmpty(string prompt)
     {
         while (true)
