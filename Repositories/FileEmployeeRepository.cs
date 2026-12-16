@@ -39,6 +39,10 @@ public class FileEmployeeRepository : IEmployeeRepository
         existing.Position = employee.Position;
         existing.Salary = employee.Salary;
         existing.HireDate = employee.HireDate;
+        existing.Address = employee.Address;
+        existing.Phone = employee.Phone;
+        existing.About = employee.About;
+
         Save();
     }
 
@@ -60,13 +64,21 @@ public class FileEmployeeRepository : IEmployeeRepository
             var parts = line.Split(';');
             if (parts.Length < 5) continue;
 
+            // В старых файлах новых колонок нет — тогда остаются пустые строки
+            var address = parts.Length > 5 ? parts[5] : "";
+            var phone = parts.Length > 6 ? parts[6] : "";
+            var about = parts.Length > 7 ? parts[7] : "";
+
             _employees.Add(new Employee
             {
                 Id = int.Parse(parts[0]),
                 FullName = parts[1],
                 Position = parts[2],
                 Salary = decimal.Parse(parts[3], CultureInfo.InvariantCulture),
-                HireDate = DateTime.Parse(parts[4])
+                HireDate = DateTime.Parse(parts[4]),
+                Address = address,
+                Phone = phone,
+                About = about
             });
         }
 
@@ -74,11 +86,12 @@ public class FileEmployeeRepository : IEmployeeRepository
             _nextId = _employees.Max(e => e.Id) + 1;
     }
 
+
     private void Save()
     {
-        var lines = new List<string> { "Id;FullName;Position;Salary;HireDate" };
+        var lines = new List<string> { "Id;FullName;Position;Salary;HireDate;Address;Phone;About" };
         lines.AddRange(_employees.Select(e =>
-            $"{e.Id};{e.FullName};{e.Position};{e.Salary};{e.HireDate:yyyy-MM-dd}"));
+            $"{e.Id};{e.FullName};{e.Position};{e.Salary};{e.HireDate:yyyy-MM-dd};{e.Address};{e.Phone};{e.About}"));
 
         File.WriteAllLines(_filePath, lines);
     }

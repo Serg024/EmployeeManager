@@ -21,21 +21,29 @@ public class EmployeeService
     _repository.GetById(id)
     ?? throw new EmployeeNotFoundException(id);
 
-    public void AddEmployee(string fullName, string position, decimal salary, DateTime hireDate)
+    public void AddEmployee(string fullName, string position, decimal salary, DateTime hireDate,
+                        string address = "", string phone = "", string about = "")
     {
 
         if (string.IsNullOrWhiteSpace(fullName))
             throw new ArgumentException("ФИО не может быть пустым");
         if (salary < 0)
             throw new ArgumentException("Зарплата не может быть отрицательной");
+        if (about.Length > 200)
+            throw new ArgumentException("Характеристика не может быть длиннее 200 символов");
+
 
         _repository.Add(new Employee
         {
             FullName = fullName.Trim(),
             Position = position.Trim(),
             Salary = salary,
-            HireDate = hireDate
+            HireDate = hireDate,
+            Address = address.Trim(),
+            Phone = phone.Trim(),
+            About = about.Trim()
         });
+
     }
 
     public void UpdateEmployee(int id, string fullName, string position, decimal salary, DateTime hireDate)

@@ -36,7 +36,9 @@ while (true)
                     else
                     {
                         foreach (var emp in employees)
-                            Console.WriteLine($"{emp.Id}. {emp.FullName}, {emp.Position}, {emp.Salary} ₽, принят {emp.HireDate:d}");
+                            Console.WriteLine($"{emp.Id}. {emp.FullName}, {emp.Position}, {emp.Salary} ₽, принят {emp.HireDate:d}" +
+                             (string.IsNullOrEmpty(emp.Phone) ? "" : $", тел. {emp.Phone}"));
+
                     }
 
                     break;
@@ -45,15 +47,15 @@ while (true)
             case "2":
                 {
                     var name = ReadNonEmpty("ФИО: ");
-
                     var position = ReadNonEmpty("Должность: ");
-
                     var salary = ReadDecimal("Зарплата: ");
+                    var date = ReadDate("Дата приёма: ");
 
-                    var date = ReadDate("Дата приёма (гггг-мм-дд): ");
+                    var address = ReadOptional("Адрес проживания: ");
+                    var phone = ReadPhone("Телефон: ");
+                    var about = ReadAbout("Краткая характеристика: ");
 
-
-                    service.AddEmployee(name, position, salary, date);
+                    service.AddEmployee(name, position, salary, date, address, phone, about);
                     Console.WriteLine("Сотрудник добавлен");
                     break;
                 }
@@ -64,6 +66,10 @@ while (true)
                     var idToFind = int.Parse(Console.ReadLine() ?? "0");
                     var emp = service.GetEmployee(idToFind);
                     Console.WriteLine($"{emp.Id}. {emp.FullName}, {emp.Position}, {emp.Salary} ₽");
+                    Console.WriteLine($"   Принят: {emp.HireDate:d}");
+                    if (!string.IsNullOrEmpty(emp.Address)) Console.WriteLine($"   Адрес: {emp.Address}");
+                    if (!string.IsNullOrEmpty(emp.Phone)) Console.WriteLine($"   Телефон: {emp.Phone}");
+                    if (!string.IsNullOrEmpty(emp.About)) Console.WriteLine($"   О себе: {emp.About}");
                     break;
                 }
 
@@ -157,7 +163,47 @@ while (true)
             Console.WriteLine("Значение не может быть пустым. Попробуйте ещё раз.");
         }
     }
+    static string ReadOptional(string prompt)
+    {
+        Console.Write(prompt + " (Enter — пропустить): ");
+        return Console.ReadLine()?.Trim() ?? "";
+    }
 
+    static string ReadPhone(string prompt)
+    {
+        while (true)
+        {
+            Console.Write(prompt + " (Enter — пропустить): ");
+            var input = Console.ReadLine()?.Trim() ?? "";
+
+            if (input.Length == 0)
+                return "";
+
+            // Убираем пробелы, тире и скобки — остаться должны только цифры
+            var cleaned = input.Replace(" ", "").Replace("-", "")
+                               .Replace("(", "").Replace(")", "");
+            if (cleaned.StartsWith("+")) cleaned = cleaned.Substring(1);
+
+            if (cleaned.Length > 0 && cleaned.All(char.IsDigit))
+                return input;
+
+            Console.WriteLine("Телефон должен состоять из цифр, например +7 926 123-45-67. Попробуйте ещё раз.");
+        }
+    }
+
+    static string ReadAbout(string prompt)
+    {
+        while (true)
+        {
+            Console.Write(prompt + " (Enter — пропустить): ");
+            var input = Console.ReadLine()?.Trim() ?? "";
+
+            if (input.Length <= 200)
+                return input;
+
+            Console.WriteLine("Слишком длинно — максимум 200 символов. Сократите.");
+        }
+    }
 }
 
 
