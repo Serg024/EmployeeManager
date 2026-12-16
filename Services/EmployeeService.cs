@@ -18,11 +18,12 @@ public class EmployeeService
     public List<Employee> GetAllEmployees() => _repository.GetAll();
 
     public Employee GetEmployee(int id) =>
-        _repository.GetById(id)
-        ?? throw new InvalidOperationException($"Сотрудник с Id {id} не найден");
+    _repository.GetById(id)
+    ?? throw new EmployeeNotFoundException(id);
 
     public void AddEmployee(string fullName, string position, decimal salary, DateTime hireDate)
     {
+
         if (string.IsNullOrWhiteSpace(fullName))
             throw new ArgumentException("ФИО не может быть пустым");
         if (salary < 0)

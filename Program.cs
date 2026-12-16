@@ -42,17 +42,14 @@ while (true)
 
             case "2":
                 {
-                    Console.Write("ФИО: ");
-                    var name = Console.ReadLine() ?? "";
+                    var name = ReadNonEmpty("ФИО: ");
 
-                    Console.Write("Должность: ");
-                    var position = Console.ReadLine() ?? "";
+                    var position = ReadNonEmpty("Должность: ");
 
-                    Console.Write("Зарплата: ");
-                    var salary = decimal.Parse(Console.ReadLine() ?? "0");
+                    var salary = ReadDecimal("Зарплата: ");
 
-                    Console.Write("Дата приёма (гггг-мм-дд): ");
-                    var date = DateTime.Parse(Console.ReadLine() ?? DateTime.Today.ToString("yyyy-MM-dd"));
+                    var date = ReadDate("Дата приёма (гггг-мм-дд): ");
+
 
                     service.AddEmployee(name, position, salary, date);
                     Console.WriteLine("Сотрудник добавлен");
@@ -94,6 +91,45 @@ while (true)
     {
         Console.WriteLine($"Ошибка: {ex.Message}");
     }
+    static decimal ReadDecimal(string prompt)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            var input = Console.ReadLine();
+            if (decimal.TryParse(input, out var value) && value > 0)
+                return value;
+
+            Console.WriteLine("Нужно положительное число, например 150000. Попробуйте ещё раз.");
+        }
+    }
+
+    static DateTime ReadDate(string prompt)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            var input = Console.ReadLine();
+            if (DateTime.TryParse(input, out var date) && date <= DateTime.Today)
+                return date;
+
+            Console.WriteLine("Нужна дата в формате гггг-мм-дд, не из будущего. Попробуйте ещё раз.");
+        }
+    }
+    static string ReadNonEmpty(string prompt)
+    {
+        while (true)
+        {
+            Console.Write(prompt);
+            var input = Console.ReadLine()?.Trim() ?? "";
+
+            if (input.Length > 0)
+                return input;
+
+            Console.WriteLine("Значение не может быть пустым. Попробуйте ещё раз.");
+        }
+    }
+
 }
 
 
