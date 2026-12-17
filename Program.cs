@@ -2,13 +2,16 @@
 using EmployeeManager.Services;
 using System.Globalization;
 
-
+// UTF-8 для вывода — чтобы русские буквы и знак ₽ не превращались в кракозябры
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
+// Файл-хранилище лежит рядом с программой. Все обращения к нему — только через репозиторий
 const string dataFile = "employees.csv";
 var repository = new FileEmployeeRepository(dataFile);
 var service = new EmployeeService(repository);
 
+// Главный цикл: показываем меню, читаем выбор, выполняем пункт — и снова меню.
+// Выход только через пункт 0 (return)
 while (true)
 {
     Console.WriteLine();
@@ -37,9 +40,10 @@ while (true)
                     else
                     {
                         foreach (var emp in employees)
+                            // Телефон показываем только если он указан —
+                            // пустые поля не должны выглядеть как «, тел. »
                             Console.WriteLine($"{emp.Id}. {emp.FullName}, {emp.Position}, {emp.Salary} ₽, принят {emp.HireDate:d}" +
                              (string.IsNullOrEmpty(emp.Phone) ? "" : $", тел. {emp.Phone}"));
-
                     }
 
                     break;
@@ -47,6 +51,8 @@ while (true)
 
             case "2":
                 {
+                    // Порядок ввода «поля -> помощники»: обязательные первыми,
+                    // необязательные в конце — чтобы Enter не прерывал ввод важных данных
                     var name = ReadNonEmpty("ФИО: ");
                     var position = ReadNonEmpty("Должность: ");
                     var salary = ReadDecimal("Зарплата: ");
@@ -66,6 +72,8 @@ while (true)
                     Console.Write("Id: ");
                     var idToFind = int.Parse(Console.ReadLine() ?? "0");
                     var emp = service.GetEmployee(idToFind);
+
+                    // Карточка: заголовок всегда, необязательные поля — только если заполнены
                     Console.WriteLine($"{emp.Id}. {emp.FullName}, {emp.Position}, {emp.Salary} ₽");
                     Console.WriteLine($"   Принят: {emp.HireDate:d}");
                     if (!string.IsNullOrEmpty(emp.Address)) Console.WriteLine($"   Адрес: {emp.Address}");
@@ -84,14 +92,18 @@ while (true)
 
             case "5":
                 {
+                    // :N2 — два знака после запятой с разделителями разрядов
                     Console.WriteLine($"Средняя зарплата: {service.AverageSalary():N2} ₽");
                     break;
                 }
+
             case "6":
                 {
                     Console.Write("Id: ");
                     var idToEdit = int.Parse(Console.ReadLine() ?? "0");
 
+                    // Вариант 1 (простой): все поля вводятся заново целиком.
+                    // Вариант 2 (Enter — оставить старое) — возможный будущий рефакторинг
                     Console.WriteLine("Введите новые значения (они заменят старые):");
                     var name = ReadNonEmpty("ФИО: ");
                     var position = ReadNonEmpty("Должность: ");
@@ -114,10 +126,21 @@ while (true)
                 break;
         }
     }
+    // Общий предохранитель: любые ошибки из switch (например, несуществующий Id
+    // или нечисловой ввод) показываются сообщением и не роняют программу —
+    // цикл продолжается с меню
     catch (Exception ex)
     {
         Console.WriteLine($"Ошибка: {ex.Message}");
     }
+
+    // ---------- Помощники ввода ----------
+    // Каждый помощник сам не даёт вводу «сломаться»: крутит цикл,
+    // пока пользователь не введёт корректное значение. Сервис при этом
+    // остаётся второй линией проверки — он защищает данные от любых источников,
+    // а не только от консоли.
+
+    /// <summary>Читает положительное число. Ноль и текст не проходят.</summary>
     static decimal ReadDecimal(string prompt)
     {
         while (true)
@@ -131,9 +154,12 @@ while (true)
         }
     }
 
+    /// <summary>
+    /// Читает дату в одном из понятных форматов. TryExact пробует каждый
+    /// из списка по очереди. Будущее запрещено: дата приёма не может быть впереди.
+    /// </summary>
     static DateTime ReadDate(string prompt)
     {
-        // Список допустимых форматов — программа пробует каждый по очереди
         string[] formats =
         {
         "dd.MM.yyyy",   // 15.12.1990
@@ -150,7 +176,6 @@ while (true)
             Console.Write(prompt);
             var input = Console.ReadLine();
 
-            // Не совпал ни один формат — просим ещё раз
             if (!DateTime.TryParseExact(input, formats,
                     CultureInfo.InvariantCulture, DateTimeStyles.None, out var date))
             {
@@ -158,7 +183,6 @@ while (true)
                 continue;
             }
 
-            // Дата из будущего — тоже просим ещё раз
             if (date > DateTime.Today)
             {
                 Console.WriteLine("Дата не может быть из будущего. Попробуйте ещё раз.");
@@ -169,6 +193,7 @@ while (true)
         }
     }
 
+    /// <summary>Читает непустую строку. Пробелы по краям отбрасываются.</summary>
     static string ReadNonEmpty(string prompt)
     {
         while (true)
@@ -182,12 +207,19 @@ while (true)
             Console.WriteLine("Значение не может быть пустым. Попробуйте ещё раз.");
         }
     }
+
+    /// <summary>Читает необязательную строку: Enter возвращает пустую строку «не указано».</summary>
     static string ReadOptional(string prompt)
     {
         Console.Write(prompt + " (Enter — пропустить): ");
         return Console.ReadLine()?.Trim() ?? "";
     }
 
+    /// <summary>
+    /// Читает телефон: Enter — пропустить. Перед проверкой убираем пробелы, тире
+    /// и скобки (чтобы «+7 926 123-45-67» проходило), но сохраняем строку как ввёл
+    /// пользователь — в красивом виде, а не в пережёванном.
+    /// </summary>
     static string ReadPhone(string prompt)
     {
         while (true)
@@ -210,6 +242,7 @@ while (true)
         }
     }
 
+    /// <summary>Читает необязательную характеристику длиной до 200 символов.</summary>
     static string ReadAbout(string prompt)
     {
         while (true)
@@ -224,5 +257,6 @@ while (true)
         }
     }
 }
+
 
 

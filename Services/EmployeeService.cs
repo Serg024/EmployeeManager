@@ -1,11 +1,16 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text;
 using EmployeeManager.Models;
 using EmployeeManager.Repositories;
 
 namespace EmployeeManager.Services;
 
+/// <summary>
+/// Сервис — «привратник» данных: вся работа с сотрудниками идёт только через него.
+/// Здесь живут бизнес-правила (валидация), а хранение — в репозитории.
+/// Если завтра появится веб-интерфейс или вторая программа, они будут пользоваться
+/// этим же сервисом и автоматически получат те же проверки.
+/// </summary>
 public class EmployeeService
 {
     private readonly IEmployeeRepository _repository;
@@ -17,21 +22,30 @@ public class EmployeeService
 
     public List<Employee> GetAllEmployees() => _repository.GetAll();
 
+    /// <summary>
+    /// Возвращает сотрудника по Id или бросает EmployeeNotFoundException,
+    /// если такого не существует. Исключение — для случаев «сотрудника нет вообще»,
+    /// а не для неудачного ввода пользователя.
+    /// </summary>
     public Employee GetEmployee(int id) =>
-    _repository.GetById(id)
-    ?? throw new EmployeeNotFoundException(id);
+        _repository.GetById(id)
+        ?? throw new EmployeeNotFoundException(id);
 
+    /// <summary>
+    /// Добавляет нового сотрудника. Перед сохранением проверяет данные:
+    /// ФИО и должность не пустые, зарплата неотрицательная, характеристика до 200 символов.
+    /// Проверка «зарплата больше нуля» живёт в консольном вводе (ReadDecimal) —
+    /// чтобы не дублировать её здесь.
+    /// </summary>
     public void AddEmployee(string fullName, string position, decimal salary, DateTime hireDate,
                         string address = "", string phone = "", string about = "")
     {
-
         if (string.IsNullOrWhiteSpace(fullName))
             throw new ArgumentException("ФИО не может быть пустым");
         if (salary < 0)
             throw new ArgumentException("Зарплата не может быть отрицательной");
         if (about.Length > 200)
             throw new ArgumentException("Характеристика не может быть длиннее 200 символов");
-
 
         _repository.Add(new Employee
         {
@@ -43,9 +57,14 @@ public class EmployeeService
             Phone = phone.Trim(),
             About = about.Trim()
         });
-
     }
 
+    /// <summary>
+    /// Изменяет данные существующего сотрудника. Проверки те же, что и при добавлении —
+    /// данные сотрудника обязаны быть корректными независимо от того, как они попали в систему.
+    /// Дублирование проверок с AddEmployee сознательное: когда их станет больше,
+    /// вынесем в общий приватный метод Validate.
+    /// </summary>
     public void UpdateEmployee(int id, string fullName, string position, decimal salary, DateTime hireDate,
                            string address = "", string phone = "", string about = "")
     {
@@ -65,15 +84,23 @@ public class EmployeeService
         _repository.Update(existing);
     }
 
-
+    /// <summary>Удаляет сотрудника по Id; false — если сотрудника с таким Id не было.</summary>
     public bool DeleteEmployee(int id) => _repository.Delete(id);
 
-    // Немного LINQ на будущее (шаг 4)
+    /// <summary>
+    /// Ищет сотрудников, в чьём ФИО встречается фрагмент (без учёта регистра).
+    /// «На будущее» — пункт меню для него появится позже.
+    /// </summary>
     public List<Employee> SearchByName(string fragment) =>
         _repository.GetAll()
             .Where(e => e.FullName.Contains(fragment, StringComparison.OrdinalIgnoreCase))
             .ToList();
 
+    /// <summary>
+    /// Средняя зарплата по всем сотрудникам. Для пустого списка возвращает 0,
+    /// а не делит на ноль — иначе Average бросил бы исключение.
+    /// </summary>
     public decimal AverageSalary() =>
         _repository.GetAll().Count == 0 ? 0 : _repository.GetAll().Average(e => e.Salary);
 }
+
