@@ -427,3 +427,6 @@ FodyWeavers.xsd
 # Мои служебные файлы
 Вывод-Отладка.txt
 *.txt
+# Данные сотрудников — держим в репозитории
+!employees.csv
+git add employees.csv

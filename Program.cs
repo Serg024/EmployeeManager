@@ -6,7 +6,7 @@ using System.Globalization;
 Console.OutputEncoding = System.Text.Encoding.UTF8;
 
 // Файл-хранилище лежит рядом с программой. Все обращения к нему — только через репозиторий
-const string dataFile = "employees.csv";
+const string dataFile = @"C:\Projects\EmployeeManager\employees.csv";
 var repository = new FileEmployeeRepository(dataFile);
 var service = new EmployeeService(repository);
 
@@ -102,19 +102,25 @@ while (true)
                     Console.Write("Id: ");
                     var idToEdit = int.Parse(Console.ReadLine() ?? "0");
 
-                    // Вариант 1 (простой): все поля вводятся заново целиком.
-                    // Вариант 2 (Enter — оставить старое) — возможный будущий рефакторинг
-                    Console.WriteLine("Введите новые значения (они заменят старые):");
-                    var name = ReadNonEmpty("ФИО: ");
-                    var position = ReadNonEmpty("Должность: ");
-                    var salary = ReadDecimal("Зарплата: ");
-                    var date = ReadDate("Дата приёма: ");
-                    var address = ReadOptional("Адрес проживания: ");
-                    var phone = ReadPhone("Телефон: ");
-                    var about = ReadAbout("Краткая характеристика: ");
+                    var emp = service.GetEmployee(idToEdit);
 
-                    service.UpdateEmployee(idToEdit, name, position, salary, date, address, phone, about);
-                    Console.WriteLine("✅ Сотрудник изменён");
+                    // Показываем карточку — редактируем, глядя на текущие значения
+                    Console.WriteLine($"Редактирование: {emp.Id}. {emp.FullName}, {emp.Position}, {emp.Salary} ₽");
+                    Console.WriteLine("Enter — оставить значение без изменения.");
+                    Console.WriteLine();
+
+                    // Enter — оставить старое. Редактируем по одному полю, без «всё заново»
+                    var name = ReadEditString("ФИО", emp.FullName, required: true);
+                    var position = ReadEditString("Должность", emp.Position, required: true);
+                    var salary = ReadEditDecimal("Зарплата", emp.Salary);
+                    var hireDate = ReadEditDate("Дата приёма", emp.HireDate);
+                    var phone = ReadEditPhone("Телефон", emp.Phone);
+                    var address = ReadEditString("Адрес", emp.Address, required: false);
+                    var about = ReadEditString("Краткая характеристика", emp.About, required: false);
+
+                    service.UpdateEmployee(idToEdit, name, position, salary, hireDate, phone, address, about);
+
+                    Console.WriteLine("Сотрудник обновлён.");
                     break;
                 }
 
@@ -191,70 +197,146 @@ while (true)
 
             return date;
         }
+        
     }
-
-    /// <summary>Читает непустую строку. Пробелы по краям отбрасываются.</summary>
-    static string ReadNonEmpty(string prompt)
+    /// <summary>Редактирование строки: Enter — оставить старое значение.</summary>
+    static string ReadEditString(string prompt, string current, bool required)
     {
         while (true)
         {
-            Console.Write(prompt);
+            Console.Write($"{prompt} [{current}] (Enter — оставить): ");
             var input = Console.ReadLine()?.Trim() ?? "";
 
-            if (input.Length > 0)
-                return input;
+            // Enter или только пробелы — оставляем старое
+            if (input == "") return current;
 
-            Console.WriteLine("Значение не может быть пустым. Попробуйте ещё раз.");
+            // Обязательное поле нельзя сделать пустым
+            if (required && input.Length == 0)
+            {
+                Console.WriteLine("Значение не может быть пустым. Попробуйте ещё раз.");
+                continue;
+            }
+            return input;
         }
     }
 
-    /// <summary>Читает необязательную строку: Enter возвращает пустую строку «не указано».</summary>
-    static string ReadOptional(string prompt)
-    {
-        Console.Write(prompt + " (Enter — пропустить): ");
-        return Console.ReadLine()?.Trim() ?? "";
-    }
-
-    /// <summary>
-    /// Читает телефон: Enter — пропустить. Перед проверкой убираем пробелы, тире
-    /// и скобки (чтобы «+7 926 123-45-67» проходило), но сохраняем строку как ввёл
-    /// пользователь — в красивом виде, а не в пережёванном.
-    /// </summary>
-    static string ReadPhone(string prompt)
+    /// <summary>Редактирование зарплаты: Enter — оставить старое значение.</summary>
+    static decimal ReadEditDecimal(string prompt, decimal current)
     {
         while (true)
         {
-            Console.Write(prompt + " (Enter — пропустить): ");
+            Console.Write($"{prompt} [{current}] (Enter — оставить): ");
             var input = Console.ReadLine()?.Trim() ?? "";
+            if (input == "") return current;
 
-            if (input.Length == 0)
-                return "";
+            if (decimal.TryParse(input, NumberStyles.Number, CultureInfo.InvariantCulture, out var value)
+                && value > 0)
+                return value;
 
-            // Убираем пробелы, тире и скобки — остаться должны только цифры
+            Console.WriteLine("Введите положительное число, например 75000. Попробуйте ещё раз.");
+        }
+    }
+
+    /// <summary>Редактирование даты: Enter — оставить старое значение.</summary>
+    static DateTime ReadEditDate(string prompt, DateTime current)
+    {
+        while (true)
+        {
+            Console.Write($"{prompt} [{current:d}] (Enter — оставить): ");
+            var input = Console.ReadLine()?.Trim() ?? "";
+            if (input == "") return current;
+
+            if (DateTime.TryParseExact(input, new[] { "dd.MM.yyyy", "d.M.yyyy", "dd/MM/yyyy", "yyyy-MM-dd" },
+                    CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)
+                && date <= DateTime.Today)
+                return date;
+
+            Console.WriteLine("Введите дату в формате дд.ММ.гггг (не из будущего). Попробуйте ещё раз.");
+        }
+    }
+
+    /// <summary>Редактирование телефона: Enter — оставить старое значение.</summary>
+    static string ReadEditPhone(string prompt, string current)
+    {
+        while (true)
+        {
+            Console.Write($"{prompt} [{current}] (Enter — оставить): ");
+            var input = Console.ReadLine()?.Trim() ?? "";
+            if (input == "") return current;
+
             var cleaned = input.Replace(" ", "").Replace("-", "")
                                .Replace("(", "").Replace(")", "");
             if (cleaned.StartsWith("+")) cleaned = cleaned.Substring(1);
 
-            if (cleaned.Length > 0 && cleaned.All(char.IsDigit))
-                return input;
+            if (cleaned.Length > 0 && cleaned.All(char.IsDigit)) return input;
 
-            Console.WriteLine("Телефон должен состоять из цифр, например +7 926 123-45-67. Попробуйте ещё раз.");
+            Console.WriteLine("Телефон — только цифры (плюс, пробелы и тире допустимы). Попробуйте ещё раз.");
         }
     }
 
-    /// <summary>Читает необязательную характеристику длиной до 200 символов.</summary>
-    static string ReadAbout(string prompt)
+}
+
+/// <summary>Читает непустую строку. Пробелы по краям отбрасываются.</summary>
+static string ReadNonEmpty(string prompt)
+{
+    while (true)
     {
-        while (true)
-        {
-            Console.Write(prompt + " (Enter — пропустить): ");
-            var input = Console.ReadLine()?.Trim() ?? "";
+        Console.Write(prompt);
+        var input = Console.ReadLine()?.Trim() ?? "";
 
-            if (input.Length <= 200)
-                return input;
+        if (input.Length > 0)
+            return input;
 
-            Console.WriteLine("Слишком длинно — максимум 200 символов. Сократите.");
-        }
+        Console.WriteLine("Значение не может быть пустым. Попробуйте ещё раз.");
+    }
+}
+
+/// <summary>Читает необязательную строку: Enter возвращает пустую строку «не указано».</summary>
+static string ReadOptional(string prompt)
+{
+    Console.Write(prompt + " (Enter — пропустить): ");
+    return Console.ReadLine()?.Trim() ?? "";
+}
+
+/// <summary>
+/// Читает телефон: Enter — пропустить. Перед проверкой убираем пробелы, тире
+/// и скобки (чтобы «+7 926 123-45-67» проходило), но сохраняем строку как ввёл
+/// пользователь — в красивом виде, а не в пережёванном.
+/// </summary>
+static string ReadPhone(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt + " (Enter — пропустить): ");
+        var input = Console.ReadLine()?.Trim() ?? "";
+
+        if (input.Length == 0)
+            return "";
+
+        // Убираем пробелы, тире и скобки — остаться должны только цифры
+        var cleaned = input.Replace(" ", "").Replace("-", "")
+                           .Replace("(", "").Replace(")", "");
+        if (cleaned.StartsWith("+")) cleaned = cleaned.Substring(1);
+
+        if (cleaned.Length > 0 && cleaned.All(char.IsDigit))
+            return input;
+
+        Console.WriteLine("Телефон должен состоять из цифр, например +7 926 123-45-67. Попробуйте ещё раз.");
+    }
+}
+
+/// <summary>Читает необязательную характеристику длиной до 200 символов.</summary>
+static string ReadAbout(string prompt)
+{
+    while (true)
+    {
+        Console.Write(prompt + " (Enter — пропустить): ");
+        var input = Console.ReadLine()?.Trim() ?? "";
+
+        if (input.Length <= 200)
+            return input;
+
+        Console.WriteLine("Слишком длинно — максимум 200 символов. Сократите.");
     }
 }
 
