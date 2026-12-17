@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="EmployeeManager.csproj" />
+  <Project Path="WinForms-проект/EmployeeManager.WinForms.csproj" Id="1773a67f-7d32-4754-818a-22f1098687a1" />
 </Solution>
