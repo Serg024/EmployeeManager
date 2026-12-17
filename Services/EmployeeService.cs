@@ -46,18 +46,25 @@ public class EmployeeService
 
     }
 
-    public void UpdateEmployee(int id, string fullName, string position, decimal salary, DateTime hireDate)
+    public void UpdateEmployee(int id, string fullName, string position, decimal salary, DateTime hireDate,
+                           string address = "", string phone = "", string about = "")
     {
         if (string.IsNullOrWhiteSpace(fullName))
             throw new ArgumentException("ФИО не может быть пустым");
+        if (about.Length > 200)
+            throw new ArgumentException("Характеристика не может быть длиннее 200 символов");
 
         var existing = GetEmployee(id); // бросит исключение, если не найден
         existing.FullName = fullName.Trim();
         existing.Position = position.Trim();
         existing.Salary = salary;
         existing.HireDate = hireDate;
+        existing.Address = address.Trim();
+        existing.Phone = phone.Trim();
+        existing.About = about.Trim();
         _repository.Update(existing);
     }
+
 
     public bool DeleteEmployee(int id) => _repository.Delete(id);
 

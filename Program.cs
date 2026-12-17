@@ -18,6 +18,7 @@ while (true)
     Console.WriteLine("3. Найти по Id");
     Console.WriteLine("4. Удалить по Id");
     Console.WriteLine("5. Средняя зарплата");
+    Console.WriteLine("6. Изменить сотрудника");
     Console.WriteLine("0. Выход");
     Console.Write("Выберите пункт: ");
 
@@ -84,6 +85,24 @@ while (true)
             case "5":
                 {
                     Console.WriteLine($"Средняя зарплата: {service.AverageSalary():N2} ₽");
+                    break;
+                }
+            case "6":
+                {
+                    Console.Write("Id: ");
+                    var idToEdit = int.Parse(Console.ReadLine() ?? "0");
+
+                    Console.WriteLine("Введите новые значения (они заменят старые):");
+                    var name = ReadNonEmpty("ФИО: ");
+                    var position = ReadNonEmpty("Должность: ");
+                    var salary = ReadDecimal("Зарплата: ");
+                    var date = ReadDate("Дата приёма: ");
+                    var address = ReadOptional("Адрес проживания: ");
+                    var phone = ReadPhone("Телефон: ");
+                    var about = ReadAbout("Краткая характеристика: ");
+
+                    service.UpdateEmployee(idToEdit, name, position, salary, date, address, phone, about);
+                    Console.WriteLine("✅ Сотрудник изменён");
                     break;
                 }
 
