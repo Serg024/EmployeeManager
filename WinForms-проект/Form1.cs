@@ -32,6 +32,57 @@ namespace EmployeeManager.WinForms
             listBox1.Items.Add($"——— Средняя зарплата: {_service.AverageSalary():0.00} ₽ ———");
 
         }
+
+        private void textBox3_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void label1_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void txtSalary_TextChanged(object sender, EventArgs e)
+        {
+
+        }
+
+        private void btnAdd_Click(object sender, EventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(txtFullName.Text))
+            {
+                MessageBox.Show("Заполните ФИО");
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(txtPosition.Text))
+            {
+                MessageBox.Show("Заполните должность");
+                return;
+            }
+
+            if (!decimal.TryParse(txtSalary.Text.Trim().Replace('.', ','), out decimal salary))
+            {
+                MessageBox.Show("Зарплата должна быть числом, например 50000 или 50000,50");
+                return;
+            }
+
+            try
+            {
+                _service.AddEmployee(txtFullName.Text, txtPosition.Text, salary, DateTime.Now);
+                MessageBox.Show("Сотрудник добавлен!");
+                txtFullName.Clear();
+                txtPosition.Clear();
+                txtSalary.Clear();
+            }
+            catch (ArgumentException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+
+
+        }
     }
 }
 
