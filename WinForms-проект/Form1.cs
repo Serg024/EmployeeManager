@@ -25,7 +25,7 @@ namespace EmployeeManager.WinForms
             listBox1.Items.Clear();
 
             // Шапка
-            listBox1.Items.Add($"Всего сотрудников - {employees.Count}:");
+            lblCount.Text = $"Всего сотрудников — {employees.Count}:";
 
             // Перечисление
             foreach (var emp in employees)
@@ -37,7 +37,6 @@ namespace EmployeeManager.WinForms
             // Подвал
             listBox1.Items.Add($"——— Средняя зарплата: {_service.AverageSalary():0.00} ₽ ———");
         }
-
 
         private void textBox3_TextChanged(object sender, EventArgs e)
         {

@@ -38,14 +38,15 @@
             label2 = new Label();
             label3 = new Label();
             lblInstruction = new Label();
+            lblCount = new Label();
             SuspendLayout();
             // 
             // listBox1
             // 
             listBox1.FormattingEnabled = true;
-            listBox1.Location = new Point(12, 1);
+            listBox1.Location = new Point(12, 38);
             listBox1.Name = "listBox1";
-            listBox1.Size = new Size(776, 284);
+            listBox1.Size = new Size(776, 244);
             listBox1.TabIndex = 0;
             // 
             // button1
@@ -129,11 +130,21 @@
             lblInstruction.TabIndex = 9;
             lblInstruction.Text = "Заполните поля для ввода сотрудника:";
             // 
+            // lblCount
+            // 
+            lblCount.AutoSize = true;
+            lblCount.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 204);
+            lblCount.Location = new Point(16, 10);
+            lblCount.Name = "lblCount";
+            lblCount.Size = new Size(0, 20);
+            lblCount.TabIndex = 10;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(lblCount);
             Controls.Add(lblInstruction);
             Controls.Add(label3);
             Controls.Add(label2);
@@ -145,7 +156,6 @@
             Controls.Add(button1);
             Controls.Add(listBox1);
             Name = "Form1";
-            Text = "Form1";
             ResumeLayout(false);
             PerformLayout();
         }
@@ -162,5 +172,6 @@
         private Label label2;
         private Label label3;
         private Label lblInstruction;
+        private Label lblCount;
     }
 }
