@@ -29,6 +29,7 @@ namespace EmployeeManager.WinForms
                 listBox1.Items.Add(
                     $"{emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}");
             }
+            listBox1.Items.Add($"——— Средняя зарплата: {_service.AverageSalary():0.00} ₽ ———");
 
         }
     }
