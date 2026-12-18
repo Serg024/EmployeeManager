@@ -24,14 +24,20 @@ namespace EmployeeManager.WinForms
             var employees = _service.GetAllEmployees();
             listBox1.Items.Clear();
 
+            // Шапка
+            listBox1.Items.Add($"Всего сотрудников - {employees.Count}:");
+
+            // Перечисление
             foreach (var emp in employees)
             {
                 listBox1.Items.Add(
                     $"{emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}");
             }
-            listBox1.Items.Add($"——— Средняя зарплата: {_service.AverageSalary():0.00} ₽ ———");
 
+            // Подвал
+            listBox1.Items.Add($"——— Средняя зарплата: {_service.AverageSalary():0.00} ₽ ———");
         }
+
 
         private void textBox3_TextChanged(object sender, EventArgs e)
         {

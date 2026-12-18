@@ -37,7 +37,7 @@
             label1 = new Label();
             label2 = new Label();
             label3 = new Label();
-            label4 = new Label();
+            lblInstruction = new Label();
             SuspendLayout();
             // 
             // listBox1
@@ -119,21 +119,22 @@
             label3.TabIndex = 8;
             label3.Text = "Зарплата";
             // 
-            // label4
+            // lblInstruction
             // 
-            label4.AutoSize = true;
-            label4.Location = new Point(137, 290);
-            label4.Name = "label4";
-            label4.Size = new Size(280, 20);
-            label4.TabIndex = 9;
-            label4.Text = "Заполните поля для ввода сотрудника:";
+            lblInstruction.AutoSize = true;
+            lblInstruction.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 204);
+            lblInstruction.Location = new Point(137, 290);
+            lblInstruction.Name = "lblInstruction";
+            lblInstruction.Size = new Size(294, 20);
+            lblInstruction.TabIndex = 9;
+            lblInstruction.Text = "Заполните поля для ввода сотрудника:";
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
-            Controls.Add(label4);
+            Controls.Add(lblInstruction);
             Controls.Add(label3);
             Controls.Add(label2);
             Controls.Add(label1);
@@ -160,6 +161,6 @@
         private Label label1;
         private Label label2;
         private Label label3;
-        private Label label4;
+        private Label lblInstruction;
     }
 }
