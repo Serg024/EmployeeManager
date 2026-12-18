@@ -18,6 +18,19 @@ namespace EmployeeManager.WinForms
             _service = new EmployeeService(
                 new FileEmployeeRepository(@"C:\Projects\EmployeeManager\employees.csv"));
         }
+
+        private void button1_Click(object sender, EventArgs e)
+        {
+            var employees = _service.GetAllEmployees();
+            listBox1.Items.Clear();
+
+            foreach (var emp in employees)
+            {
+                listBox1.Items.Add(
+                    $"{emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}");
+            }
+
+        }
     }
 }
 
