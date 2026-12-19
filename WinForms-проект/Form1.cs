@@ -35,10 +35,11 @@ namespace EmployeeManager.WinForms
             foreach (var emp in employees)
             {
                 string phone = string.IsNullOrWhiteSpace(emp.Phone) ? "" : $", тел. {emp.Phone}";
+                string address = string.IsNullOrWhiteSpace(emp.Address) ? "" : $", {emp.Address}";
                 listBox1.Items.Add(
-                    $"#{emp.Id} — {emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}{phone}");
-
+                    $"#{emp.Id} — {emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}{phone}{address}");
             }
+
             // Подвал
             listBox1.Items.Add($"——— Средняя зарплата: {_service.AverageSalary():0.00} ₽ ———");
         }
