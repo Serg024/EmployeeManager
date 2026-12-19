@@ -187,9 +187,25 @@ namespace EmployeeManager.WinForms
         {
 
         }
+
+        private void Form1_Load(object sender, EventArgs e)
+        {
+            listBox1.SelectedIndexChanged += listBox1_SelectedIndexChanged;
+        }        
+        
+        private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
+        {
+            // Пользователь щёлкнул по другой строке — предыдущее редактирование отменяем
+            if (_editingId == 0) return; // мы и так в режиме добавления, сбрасывать нечего
+
+            _editingId = 0;
+            btnAdd.Text = "Добавить";
+            txtFullName.Clear();
+            txtPosition.Clear();
+            txtSalary.Clear();
+        }
     }
-
-
+    
 }
 
 

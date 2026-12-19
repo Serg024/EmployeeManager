@@ -180,6 +180,7 @@
             Controls.Add(button1);
             Controls.Add(listBox1);
             Name = "Form1";
+            Load += Form1_Load;
             ResumeLayout(false);
             PerformLayout();
         }
