@@ -199,9 +199,9 @@ namespace EmployeeManager.WinForms
 
         private void Form1_Load(object sender, EventArgs e) //- метод стал пустым
         {
-           //listBox1.SelectedIndexChanged += listBox1_SelectedIndexChanged; - перенесли в конструктор (вверху файла)
-        }        
-        
+            //listBox1.SelectedIndexChanged += listBox1_SelectedIndexChanged; - перенесли в конструктор (вверху файла)
+        }
+
         private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
         {
             // Пользователь щёлкнул по другой строке — предыдущее редактирование отменяем
@@ -217,8 +217,47 @@ namespace EmployeeManager.WinForms
             txtAbout.Clear();
 
         }
+
+        private void btnSearch_Click(object sender, EventArgs e)
+        {
+            string query = txtSearch.Text.Trim();
+
+            if (query.Length == 0)
+            {
+                MessageBox.Show("Введите хотя бы часть имени для поиска");
+                return;
+            }
+
+            var found = _service.SearchByName(query);
+
+            listBox1.Items.Clear();
+
+            if (found.Count == 0)
+            {
+                lblCount.Text = $"По запросу «{query}» ничего не найдено:";
+                return; // список пуст — рисовать больше нечего
+            }
+
+            lblCount.Text = $"Найдено сотрудников — {found.Count}:";
+
+            foreach (var emp in found)
+            {
+                string phone = string.IsNullOrWhiteSpace(emp.Phone) ? "" : $", тел. {emp.Phone}";
+                listBox1.Items.Add(
+                    $"#{emp.Id} — {emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}{phone}");
+            }
+
+            // Подвал в поиске не рисуем — средняя зарплата считается по ВСЕМ сотрудникам, а не по найденным
+        }
+
+        private void btnClearSearch_Click(object sender, EventArgs e)
+        {
+            txtSearch.Clear();
+            button1_Click(sender, e); // знакомый трюк: вызов «Показать» как обычного метода
+        }
+
     }
-    
+
 }
 
 

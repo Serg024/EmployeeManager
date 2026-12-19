@@ -48,6 +48,10 @@
             label5 = new Label();
             label6 = new Label();
             label7 = new Label();
+            txtSearch = new TextBox();
+            btnSearch = new Button();
+            label8 = new Label();
+            btnClearSearch = new Button();
             SuspendLayout();
             // 
             // listBox1
@@ -225,11 +229,52 @@
             label7.TabIndex = 19;
             label7.Text = "характеристика:";
             // 
+            // txtSearch
+            // 
+            txtSearch.Location = new Point(957, 318);
+            txtSearch.Name = "txtSearch";
+            txtSearch.Size = new Size(217, 27);
+            txtSearch.TabIndex = 20;
+            // 
+            // btnSearch
+            // 
+            btnSearch.Location = new Point(977, 353);
+            btnSearch.Name = "btnSearch";
+            btnSearch.Size = new Size(153, 29);
+            btnSearch.TabIndex = 21;
+            btnSearch.Text = "Поиск сотрудника";
+            btnSearch.UseVisualStyleBackColor = true;
+            btnSearch.Click += btnSearch_Click;
+            // 
+            // label8
+            // 
+            label8.AutoSize = true;
+            label8.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 204);
+            label8.Location = new Point(977, 290);
+            label8.Name = "label8";
+            label8.Size = new Size(147, 20);
+            label8.TabIndex = 22;
+            label8.Text = "Найти сотрудника :";
+            // 
+            // btnClearSearch
+            // 
+            btnClearSearch.Location = new Point(957, 388);
+            btnClearSearch.Name = "btnClearSearch";
+            btnClearSearch.Size = new Size(212, 29);
+            btnClearSearch.TabIndex = 23;
+            btnClearSearch.Text = "Возврат к общему списку";
+            btnClearSearch.UseVisualStyleBackColor = true;
+            btnClearSearch.Click += btnClearSearch_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(1270, 573);
+            ClientSize = new Size(1296, 573);
+            Controls.Add(btnClearSearch);
+            Controls.Add(label8);
+            Controls.Add(btnSearch);
+            Controls.Add(txtSearch);
             Controls.Add(label7);
             Controls.Add(label6);
             Controls.Add(label5);
@@ -278,5 +323,9 @@
         private Label label5;
         private Label label6;
         private Label label7;
+        private TextBox txtSearch;
+        private Button btnSearch;
+        private Label label8;
+        private Button btnClearSearch;
     }
 }
