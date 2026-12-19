@@ -17,6 +17,9 @@ namespace EmployeeManager.WinForms
             // в корне проекта, а не искала файл рядом со своим exe
             _service = new EmployeeService(
                 new FileEmployeeRepository(@"C:\Projects\EmployeeManager\employees.csv"));
+
+            btnDelete.Click += btnDelete_Click;
+            btnEdit.Click += btnEdit_Click;   // вот она, новая прописка для кнопки "Изменить"
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -67,6 +70,7 @@ namespace EmployeeManager.WinForms
                 return;
             }
 
+            // Здесь salary и объявляется — до try, чтобы его видели оба режима
             if (!decimal.TryParse(txtSalary.Text.Trim().Replace('.', ','), out decimal salary))
             {
                 MessageBox.Show("Зарплата должна быть числом, например 50000 или 50000,50");
@@ -75,17 +79,33 @@ namespace EmployeeManager.WinForms
 
             try
             {
-                _service.AddEmployee(txtFullName.Text, txtPosition.Text, salary, DateTime.Now);
-                MessageBox.Show("Сотрудник добавлен!");
+                if (_editingId > 0)
+                {
+                    // Режим редактирования: дату найма и прочие поля берём у текущей версии
+                    var emp = _service.GetEmployee(_editingId);
+                    _service.UpdateEmployee(emp.Id, txtFullName.Text, txtPosition.Text, salary,
+                        emp.HireDate, emp.Address, emp.Phone, emp.About);
+                    MessageBox.Show("Изменения сохранены!");
+                }
+                else
+                {
+                    _service.AddEmployee(txtFullName.Text, txtPosition.Text, salary, DateTime.Now);
+                    MessageBox.Show("Сотрудник добавлен!");
+                }
+
+                _editingId = 0;        // выход из режима редактирования
+                btnAdd.Text = "Добавить";
                 txtFullName.Clear();
                 txtPosition.Clear();
                 txtSalary.Clear();
+                button1_Click(sender, e); // обновляем список
             }
             catch (ArgumentException ex)
             {
                 MessageBox.Show(ex.Message);
             }
         }
+
         private void btnDelete_Click(object sender, EventArgs e)
         {
             // 1. Защита: ничего не выделено
@@ -127,7 +147,46 @@ namespace EmployeeManager.WinForms
                 MessageBox.Show($"Сотрудник с Id {id} не найден");
             }
         }
+        // 0 = добавляем нового; число больше 0 = редактируем сотрудника с таким Id
+        private int _editingId = 0;
 
+        private void btnEdit_Click(object sender, EventArgs e)
+        {
+            if (listBox1.SelectedIndex == -1)
+            {
+                MessageBox.Show("Выберите сотрудника в списке");
+                return;
+            }
+
+            string firstToken = (listBox1.SelectedItem.ToString() ?? "").Split(' ')[0];
+
+            if (!firstToken.StartsWith("#") ||
+                !int.TryParse(firstToken.Substring(1), out int id))
+            {
+                MessageBox.Show("Выберите строку с сотрудником, а не заголовок или итоговую строку");
+                return;
+            }
+
+            try
+            {
+                var emp = _service.GetEmployee(id);
+                txtFullName.Text = emp.FullName;
+                txtPosition.Text = emp.Position;
+                txtSalary.Text = emp.Salary.ToString("0.##");
+                _editingId = emp.Id;          // запоминаем: теперь мы редактируем
+                btnAdd.Text = "Сохранить";    // и честно говорим об этом пользователю
+            }
+            catch (EmployeeNotFoundException)
+            {
+                MessageBox.Show("Сотрудник не найден");
+            }
+        }
+
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 
 
