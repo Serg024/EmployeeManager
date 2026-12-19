@@ -20,6 +20,7 @@ namespace EmployeeManager.WinForms
 
             btnDelete.Click += btnDelete_Click;
             btnEdit.Click += btnEdit_Click;   // вот она, новая прописка для кнопки "Изменить"
+            listBox1.SelectedIndexChanged += listBox1_SelectedIndexChanged;   // переехала сюда
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -33,8 +34,9 @@ namespace EmployeeManager.WinForms
             // Перечисление
             foreach (var emp in employees)
             {
+                string phone = string.IsNullOrWhiteSpace(emp.Phone) ? "" : $", тел. {emp.Phone}";
                 listBox1.Items.Add(
-                    $"#{emp.Id} — {emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}");
+                    $"#{emp.Id} — {emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}{phone}");
 
             }
             // Подвал
@@ -81,23 +83,27 @@ namespace EmployeeManager.WinForms
             {
                 if (_editingId > 0)
                 {
-                    // Режим редактирования: дату найма и прочие поля берём у текущей версии
                     var emp = _service.GetEmployee(_editingId);
                     _service.UpdateEmployee(emp.Id, txtFullName.Text, txtPosition.Text, salary,
-                        emp.HireDate, emp.Address, emp.Phone, emp.About);
+                        emp.HireDate, txtAddress.Text, txtPhone.Text, txtAbout.Text);
                     MessageBox.Show("Изменения сохранены!");
                 }
                 else
                 {
-                    _service.AddEmployee(txtFullName.Text, txtPosition.Text, salary, DateTime.Now);
+                    _service.AddEmployee(txtFullName.Text, txtPosition.Text, salary, DateTime.Now,
+                        txtAddress.Text, txtPhone.Text, txtAbout.Text);
                     MessageBox.Show("Сотрудник добавлен!");
                 }
 
-                _editingId = 0;        // выход из режима редактирования
+                // Сброс — ОБЩИЙ для обоих режимов: он должен выполниться всегда после успешной операции
+                _editingId = 0;
                 btnAdd.Text = "Добавить";
                 txtFullName.Clear();
                 txtPosition.Clear();
                 txtSalary.Clear();
+                txtAddress.Clear();
+                txtPhone.Clear();
+                txtAbout.Clear();
                 button1_Click(sender, e); // обновляем список
             }
             catch (ArgumentException ex)
@@ -173,6 +179,9 @@ namespace EmployeeManager.WinForms
                 txtFullName.Text = emp.FullName;
                 txtPosition.Text = emp.Position;
                 txtSalary.Text = emp.Salary.ToString("0.##");
+                txtAddress.Text = emp.Address;      // если поле адреса уже есть
+                txtPhone.Text = emp.Phone;
+                txtAbout.Text = emp.About;
                 _editingId = emp.Id;          // запоминаем: теперь мы редактируем
                 btnAdd.Text = "Сохранить";    // и честно говорим об этом пользователю
             }
@@ -188,9 +197,9 @@ namespace EmployeeManager.WinForms
 
         }
 
-        private void Form1_Load(object sender, EventArgs e)
+        private void Form1_Load(object sender, EventArgs e) //- метод стал пустым
         {
-            listBox1.SelectedIndexChanged += listBox1_SelectedIndexChanged;
+           //listBox1.SelectedIndexChanged += listBox1_SelectedIndexChanged; - перенесли в конструктор (вверху файла)
         }        
         
         private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
@@ -203,6 +212,10 @@ namespace EmployeeManager.WinForms
             txtFullName.Clear();
             txtPosition.Clear();
             txtSalary.Clear();
+            txtAddress.Clear();
+            txtPhone.Clear();
+            txtAbout.Clear();
+
         }
     }
     
