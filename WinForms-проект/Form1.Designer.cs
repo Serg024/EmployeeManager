@@ -39,6 +39,7 @@
             label3 = new Label();
             lblInstruction = new Label();
             lblCount = new Label();
+            btnDelete = new Button();
             SuspendLayout();
             // 
             // listBox1
@@ -51,11 +52,11 @@
             // 
             // button1
             // 
-            button1.Location = new Point(548, 315);
+            button1.Location = new Point(523, 315);
             button1.Name = "button1";
-            button1.Size = new Size(208, 29);
+            button1.Size = new Size(233, 29);
             button1.TabIndex = 1;
-            button1.Text = "Показать сотрудников";
+            button1.Text = "Показать список сотрудников";
             button1.UseVisualStyleBackColor = true;
             button1.Click += button1_Click;
             // 
@@ -139,11 +140,22 @@
             lblCount.Size = new Size(0, 20);
             lblCount.TabIndex = 10;
             // 
+            // btnDelete
+            // 
+            btnDelete.Location = new Point(532, 357);
+            btnDelete.Name = "btnDelete";
+            btnDelete.Size = new Size(209, 29);
+            btnDelete.TabIndex = 11;
+            btnDelete.Text = "Удалить сотрудника";
+            btnDelete.UseVisualStyleBackColor = true;
+            btnDelete.Click += btnDelete_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(btnDelete);
             Controls.Add(lblCount);
             Controls.Add(lblInstruction);
             Controls.Add(label3);
@@ -173,5 +185,6 @@
         private Label label3;
         private Label lblInstruction;
         private Label lblCount;
+        private Button btnDelete;
     }
 }

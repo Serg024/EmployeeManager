@@ -31,9 +31,9 @@ namespace EmployeeManager.WinForms
             foreach (var emp in employees)
             {
                 listBox1.Items.Add(
-                    $"{emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}");
-            }
+                    $"#{emp.Id} — {emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}");
 
+            }
             // Подвал
             listBox1.Items.Add($"——— Средняя зарплата: {_service.AverageSalary():0.00} ₽ ———");
         }
@@ -85,9 +85,53 @@ namespace EmployeeManager.WinForms
             {
                 MessageBox.Show(ex.Message);
             }
-
-
         }
+        private void btnDelete_Click(object sender, EventArgs e)
+        {
+            // 1. Защита: ничего не выделено
+            if (listBox1.SelectedIndex == -1)
+            {
+                MessageBox.Show("Выберите сотрудника в списке");
+                return;
+            }
+
+            // 2. Берём текст выделенной строки и отрезаем первый фрагмент до пробела
+            string line = listBox1.SelectedItem.ToString() ?? "";
+            string firstToken = line.Split(' ')[0]; // для "#3 — Иванов..." это будет "#3"
+
+            // 3. Проверяем, что фрагмент — решётка + число
+            if (!firstToken.StartsWith("#") ||
+                !int.TryParse(firstToken.Substring(1), out int id))
+            {
+                MessageBox.Show("Выберите строку с сотрудником, а не заголовок или итоговую строку");
+                return;
+            }
+
+            // 4. Подтверждение: вопрос с кнопками Да и Нет
+            var answer = MessageBox.Show(
+                "Подтвердите удаление сотрудника",
+                "Удаление",
+                MessageBoxButtons.YesNo,
+                MessageBoxIcon.Question);
+
+            if (answer != DialogResult.Yes)
+                return; // пользователь передумал — просто выходим, ничего не удаляем
+
+            // 5. Удаляем по Id — тому самому, который не зависит от позиции на экране
+            if (_service.DeleteEmployee(id))
+            {
+                button1_Click(sender, e); // перечитываем список заново
+            }
+            else
+            {
+                MessageBox.Show($"Сотрудник с Id {id} не найден");
+            }
+        }
+
     }
+
+
 }
+
+
 
