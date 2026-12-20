@@ -52,6 +52,7 @@
             btnSearch = new Button();
             label8 = new Label();
             btnClearSearch = new Button();
+            btnCard = new Button();
             SuspendLayout();
             // 
             // listBox1
@@ -266,11 +267,22 @@
             btnClearSearch.UseVisualStyleBackColor = true;
             btnClearSearch.Click += btnClearSearch_Click;
             // 
+            // btnCard
+            // 
+            btnCard.Location = new Point(957, 470);
+            btnCard.Name = "btnCard";
+            btnCard.Size = new Size(212, 29);
+            btnCard.TabIndex = 24;
+            btnCard.Text = "Карточка сотрудника";
+            btnCard.UseVisualStyleBackColor = true;
+            btnCard.Click += btnCard_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1296, 573);
+            Controls.Add(btnCard);
             Controls.Add(btnClearSearch);
             Controls.Add(label8);
             Controls.Add(btnSearch);
@@ -327,5 +339,6 @@
         private Button btnSearch;
         private Label label8;
         private Button btnClearSearch;
+        private Button btnCard;
     }
 }

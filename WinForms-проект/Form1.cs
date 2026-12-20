@@ -257,6 +257,51 @@ namespace EmployeeManager.WinForms
             button1_Click(sender, e); // знакомый трюк: вызов «Показать» как обычного метода
         }
 
+        private void btnCard_Click(object sender, EventArgs e)
+        {
+            // 1. Защита: ничего не выделено
+            if (listBox1.SelectedIndex == -1)
+            {
+                MessageBox.Show("Выберите сотрудника в списке");
+                return;
+            }
+
+            // 2. Достаём Id из строки — тот же ритуал, что в "Изменить" и "Удалить"
+            string firstToken = (listBox1.SelectedItem.ToString() ?? "").Split(' ')[0];
+
+            if (!firstToken.StartsWith("#") ||
+                !int.TryParse(firstToken.Substring(1), out int id))
+            {
+                MessageBox.Show("Выберите строку с сотрудником, а не заголовок или итоговую строку");
+                return;
+            }
+
+            try
+            {
+                var emp = _service.GetEmployee(id);
+                var card = new EmployeeCardForm(emp);
+
+                if (card.ShowDialog() == DialogResult.OK) // карточка ответила "сохранить"
+                {
+                    var updated = card.GetEmployee();
+                    _service.UpdateEmployee(emp.Id, updated.FullName, updated.Position, updated.Salary,
+                        updated.HireDate, updated.Address, updated.Phone, updated.About);
+                    button1_Click(sender, e); // перечитываем список
+                }
+                // DialogResult.Cancel — просто вышли, ничего не меняли
+            }
+            catch (EmployeeNotFoundException)
+            {
+                MessageBox.Show("Сотрудник не найден");
+            }
+            catch (ArgumentException ex)
+            {
+                MessageBox.Show(ex.Message);
+            }
+
+        }
+
+
     }
 
 }
