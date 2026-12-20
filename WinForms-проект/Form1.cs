@@ -22,6 +22,8 @@ namespace EmployeeManager.WinForms
             btnDelete.Click += btnDelete_Click;
             btnEdit.Click += btnEdit_Click;   // вот она, новая прописка для кнопки "Изменить"
             listBox1.SelectedIndexChanged += listBox1_SelectedIndexChanged;   // переехала сюда
+
+            UpdateEditButtonState(); // при старте список пуст — кнопка неактивна
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -40,6 +42,8 @@ namespace EmployeeManager.WinForms
 
             // Подвал
             listBox1.Items.Add($"——— Средняя зарплата: {_service.AverageSalary():0.00} ₽ ———");
+
+            UpdateEditButtonState();//при старте список пуст — кнопка неактивна
         }
         // Собирает строку списка из сотрудника — единый формат для всех мест отрисовки
         private string FormatEmployeeLine(Employee emp)
@@ -47,6 +51,11 @@ namespace EmployeeManager.WinForms
             string phone = string.IsNullOrWhiteSpace(emp.Phone) ? "" : $", тел. {emp.Phone}";
             string address = string.IsNullOrWhiteSpace(emp.Address) ? "" : $", {emp.Address}";
             return $"#{emp.Id} — {emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}{phone}{address}";
+        }
+        // Кнопка «Изменить» активна только когда есть что выбирать
+        private void UpdateEditButtonState()
+        {
+            btnEdit.Enabled = listBox1.Items.Count > 0;
         }
 
         private void textBox3_TextChanged(object sender, EventArgs e)
@@ -151,9 +160,9 @@ namespace EmployeeManager.WinForms
 
         private void btnEdit_Click(object sender, EventArgs e)
         {
-            if (listBox1.SelectedIndex == -1)
+            if (listBox1.SelectedIndex < 0)
             {
-                MessageBox.Show("Выберите сотрудника в списке");
+                MessageBox.Show("Сначала выберите сотрудника в списке");
                 return;
             }
 
@@ -227,7 +236,8 @@ namespace EmployeeManager.WinForms
 
             if (found.Count == 0)
             {
-                lblCount.Text = $"По запросу «{query}» ничего не найдено:";
+                lblCount.Text = $"По запросу «{query}» ничего не найдено:"; 
+                UpdateEditButtonState();   // ← вот она, новая строка
                 return; // список пуст — рисовать больше нечего
             }
 
@@ -237,6 +247,7 @@ namespace EmployeeManager.WinForms
             {
                 listBox1.Items.Add(FormatEmployeeLine(emp));
             }
+            UpdateEditButtonState();   // ← вот она, вторая строка
 
             // Подвал в поиске не рисуем — средняя зарплата считается по ВСЕМ сотрудникам, а не по найденным
         }
