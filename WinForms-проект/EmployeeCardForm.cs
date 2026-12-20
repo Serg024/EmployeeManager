@@ -31,36 +31,14 @@ namespace EmployeeManager.WinForms
             txtAbout.Text = emp.About;
         }
 
-        // Та же проверка, что на Form1: ФИО, должность, зарплата
-        private bool ValidateEmployeeInput(string fullName, string position, string salaryText, out decimal salary)
-        {
-            salary = 0;
-
-            if (string.IsNullOrWhiteSpace(fullName))
-            {
-                MessageBox.Show("Заполните ФИО");
-                return false;
-            }
-
-            if (string.IsNullOrWhiteSpace(position))
-            {
-                MessageBox.Show("Заполните должность");
-                return false;
-            }
-
-            if (!decimal.TryParse(salaryText.Trim().Replace('.', ','), out salary))
-            {
-                MessageBox.Show("Зарплата должна быть числом, например 50000 или 50000,50");
-                return false;
-            }
-
-            return true;
-        }
-
+        
         private void btnCardSave_Click(object sender, EventArgs e)
         {
-            if (!ValidateEmployeeInput(txtFullName.Text, txtPosition.Text, txtSalary.Text, out decimal salary))
+            if (!decimal.TryParse(txtSalary.Text.Trim().Replace('.', ','), out decimal salary))
+            {
+                MessageBox.Show("Зарплата должна быть числом, например 50000 или 50000,50");
                 return;
+            }
 
             DialogResult = DialogResult.OK; // сообщаем Form1: "всё в порядке" — и закрываемся
         }

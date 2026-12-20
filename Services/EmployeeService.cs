@@ -17,7 +17,19 @@ public class EmployeeService
 
     public EmployeeService(IEmployeeRepository repository)
     {
-        _repository = repository;
+        _repository = repository;        
+    }
+    // мы объявили правило один раз («сотрудник обязан иметь ФИО, должность и неотрицательную зарплату»),
+    // а теперь применяем его при каждой операции, которая создаёт или меняет сотрудника. Обе операции проходят
+    // через одну и ту же проверку — но сама проверка существует в единственном экземпляре.
+    private void Validate(string fullName, string position, decimal salary)
+    {
+        if (string.IsNullOrWhiteSpace(fullName))
+            throw new ArgumentException("Заполните ФИО");
+        if (string.IsNullOrWhiteSpace(position))
+            throw new ArgumentException("Заполните должность");
+        if (salary < 0)
+            throw new ArgumentException("Зарплата не может быть отрицательной");
     }
 
     public List<Employee> GetAllEmployees() => _repository.GetAll();
@@ -40,6 +52,8 @@ public class EmployeeService
     public void AddEmployee(string fullName, string position, decimal salary, DateTime hireDate,
                         string address = "", string phone = "", string about = "")
     {
+        Validate(fullName, position, salary);   // вызов 1 одного и того же метода Validate
+
         if (string.IsNullOrWhiteSpace(fullName))
             throw new ArgumentException("ФИО не может быть пустым");
         if (salary < 0)
@@ -68,6 +82,8 @@ public class EmployeeService
     public void UpdateEmployee(int id, string fullName, string position, decimal salary, DateTime hireDate,
                            string address = "", string phone = "", string about = "")
     {
+        Validate(fullName, position, salary);   // вызов 2 одного и того же метода Validate
+
         if (string.IsNullOrWhiteSpace(fullName))
             throw new ArgumentException("ФИО не может быть пустым");
         if (about.Length > 200)

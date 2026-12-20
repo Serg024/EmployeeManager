@@ -41,31 +41,6 @@ namespace EmployeeManager.WinForms
             // Подвал
             listBox1.Items.Add($"——— Средняя зарплата: {_service.AverageSalary():0.00} ₽ ———");
         }
-        // Возвращает true, если данные в полях корректны; иначе показывает ошибку сам
-        private bool ValidateEmployeeInput(string fullName, string position, string salaryText, out decimal salary)
-        {
-            salary = 0;
-
-            if (string.IsNullOrWhiteSpace(fullName))
-            {
-                MessageBox.Show("Заполните ФИО");
-                return false;
-            }
-
-            if (string.IsNullOrWhiteSpace(position))
-            {
-                MessageBox.Show("Заполните должность");
-                return false;
-            }
-
-            if (!decimal.TryParse(salaryText.Trim().Replace('.', ','), out salary))
-            {
-                MessageBox.Show("Зарплата должна быть числом, например 50000 или 50000,50");
-                return false;
-            }
-
-            return true;
-        }
         // Собирает строку списка из сотрудника — единый формат для всех мест отрисовки
         private string FormatEmployeeLine(Employee emp)
         {
@@ -91,8 +66,11 @@ namespace EmployeeManager.WinForms
 
         private void btnAdd_Click(object sender, EventArgs e)
         {
-            if (!ValidateEmployeeInput(txtFullName.Text, txtPosition.Text, txtSalary.Text, out decimal salary))
+            if (!decimal.TryParse(txtSalary.Text.Trim().Replace('.', ','), out decimal salary))
+            {
+                MessageBox.Show("Зарплата должна быть числом, например 50000 или 50000,50");
                 return;
+            }
 
             try
             {
