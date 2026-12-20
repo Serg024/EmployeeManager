@@ -11,11 +11,13 @@ namespace EmployeeManager.WinForms
 {
     public partial class EmployeeCardForm : Form
     {
+        // Пустой конструктор — нужен дизайнеру форм, не удалять
         public EmployeeCardForm()
         {
             InitializeComponent();
         }
-        // Новый: карточка рождается сразу зная, кого показывает
+
+        // Карточка рождается, уже зная, кого показывает
         public EmployeeCardForm(Employee emp)
         {
             InitializeComponent();
@@ -29,28 +31,40 @@ namespace EmployeeManager.WinForms
             txtAbout.Text = emp.About;
         }
 
-        private void btnCardSave_Click(object sender, EventArgs e)
+        // Та же проверка, что на Form1: ФИО, должность, зарплата
+        private bool ValidateEmployeeInput(string fullName, string position, string salaryText, out decimal salary)
         {
-            if (string.IsNullOrWhiteSpace(txtFullName.Text))
+            salary = 0;
+
+            if (string.IsNullOrWhiteSpace(fullName))
             {
                 MessageBox.Show("Заполните ФИО");
-                return;
+                return false;
             }
 
-            if (string.IsNullOrWhiteSpace(txtPosition.Text))
+            if (string.IsNullOrWhiteSpace(position))
             {
                 MessageBox.Show("Заполните должность");
-                return;
+                return false;
             }
 
-            if (!decimal.TryParse(txtSalary.Text.Trim().Replace('.', ','), out decimal salary))
+            if (!decimal.TryParse(salaryText.Trim().Replace('.', ','), out salary))
             {
                 MessageBox.Show("Зарплата должна быть числом, например 50000 или 50000,50");
-                return;
+                return false;
             }
 
-            DialogResult = DialogResult.OK; // сообщает Form1: "всё в порядке, данные готовы" — и закрывает карточку
+            return true;
         }
+
+        private void btnCardSave_Click(object sender, EventArgs e)
+        {
+            if (!ValidateEmployeeInput(txtFullName.Text, txtPosition.Text, txtSalary.Text, out decimal salary))
+                return;
+
+            DialogResult = DialogResult.OK; // сообщаем Form1: "всё в порядке" — и закрываемся
+        }
+
         // Готовый сотрудник из того, что сейчас в полях карточки
         public Employee GetEmployee()
         {
@@ -69,7 +83,6 @@ namespace EmployeeManager.WinForms
                 About = txtAbout.Text
             };
         }
-
-
     }
 }
+

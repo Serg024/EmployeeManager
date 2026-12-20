@@ -104,7 +104,7 @@
             // label7
             // 
             label7.AutoSize = true;
-            label7.Location = new Point(-1, 219);
+            label7.Location = new Point(5, 219);
             label7.Name = "label7";
             label7.Size = new Size(64, 20);
             label7.TabIndex = 6;
@@ -163,7 +163,7 @@
             // label8
             // 
             label8.AutoSize = true;
-            label8.Location = new Point(-5, 239);
+            label8.Location = new Point(3, 239);
             label8.Name = "label8";
             label8.Size = new Size(120, 20);
             label8.TabIndex = 14;

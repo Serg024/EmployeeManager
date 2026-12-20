@@ -43,6 +43,31 @@ namespace EmployeeManager.WinForms
             // Подвал
             listBox1.Items.Add($"——— Средняя зарплата: {_service.AverageSalary():0.00} ₽ ———");
         }
+        // Возвращает true, если данные в полях корректны; иначе показывает ошибку сам
+        private bool ValidateEmployeeInput(string fullName, string position, string salaryText, out decimal salary)
+        {
+            salary = 0;
+
+            if (string.IsNullOrWhiteSpace(fullName))
+            {
+                MessageBox.Show("Заполните ФИО");
+                return false;
+            }
+
+            if (string.IsNullOrWhiteSpace(position))
+            {
+                MessageBox.Show("Заполните должность");
+                return false;
+            }
+
+            if (!decimal.TryParse(salaryText.Trim().Replace('.', ','), out salary))
+            {
+                MessageBox.Show("Зарплата должна быть числом, например 50000 или 50000,50");
+                return false;
+            }
+
+            return true;
+        }
 
         private void textBox3_TextChanged(object sender, EventArgs e)
         {
@@ -61,24 +86,8 @@ namespace EmployeeManager.WinForms
 
         private void btnAdd_Click(object sender, EventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(txtFullName.Text))
-            {
-                MessageBox.Show("Заполните ФИО");
+            if (!ValidateEmployeeInput(txtFullName.Text, txtPosition.Text, txtSalary.Text, out decimal salary))
                 return;
-            }
-
-            if (string.IsNullOrWhiteSpace(txtPosition.Text))
-            {
-                MessageBox.Show("Заполните должность");
-                return;
-            }
-
-            // Здесь salary и объявляется — до try, чтобы его видели оба режима
-            if (!decimal.TryParse(txtSalary.Text.Trim().Replace('.', ','), out decimal salary))
-            {
-                MessageBox.Show("Зарплата должна быть числом, например 50000 или 50000,50");
-                return;
-            }
 
             try
             {
@@ -244,8 +253,9 @@ namespace EmployeeManager.WinForms
             foreach (var emp in found)
             {
                 string phone = string.IsNullOrWhiteSpace(emp.Phone) ? "" : $", тел. {emp.Phone}";
+                string address = string.IsNullOrWhiteSpace(emp.Address) ? "" : $", {emp.Address}";
                 listBox1.Items.Add(
-                    $"#{emp.Id} — {emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}{phone}");
+                    $"#{emp.Id} — {emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}{phone}{address}");
             }
 
             // Подвал в поиске не рисуем — средняя зарплата считается по ВСЕМ сотрудникам, а не по найденным
