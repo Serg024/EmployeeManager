@@ -1,3 +1,4 @@
+using EmployeeManager.Models;
 using EmployeeManager.Repositories;
 using EmployeeManager.Services;
 
@@ -34,10 +35,7 @@ namespace EmployeeManager.WinForms
             // Перечисление
             foreach (var emp in employees)
             {
-                string phone = string.IsNullOrWhiteSpace(emp.Phone) ? "" : $", тел. {emp.Phone}";
-                string address = string.IsNullOrWhiteSpace(emp.Address) ? "" : $", {emp.Address}";
-                listBox1.Items.Add(
-                    $"#{emp.Id} — {emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}{phone}{address}");
+                listBox1.Items.Add(FormatEmployeeLine(emp));
             }
 
             // Подвал
@@ -67,6 +65,13 @@ namespace EmployeeManager.WinForms
             }
 
             return true;
+        }
+        // Собирает строку списка из сотрудника — единый формат для всех мест отрисовки
+        private string FormatEmployeeLine(Employee emp)
+        {
+            string phone = string.IsNullOrWhiteSpace(emp.Phone) ? "" : $", тел. {emp.Phone}";
+            string address = string.IsNullOrWhiteSpace(emp.Address) ? "" : $", {emp.Address}";
+            return $"#{emp.Id} — {emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}{phone}{address}";
         }
 
         private void textBox3_TextChanged(object sender, EventArgs e)
@@ -250,12 +255,9 @@ namespace EmployeeManager.WinForms
 
             lblCount.Text = $"Найдено сотрудников — {found.Count}:";
 
-            foreach (var emp in found)
+            foreach (var emp in found) //телефон и адрес в поиске теперь не могут разъехаться с основным списком в принципе, потому что рисуются одним кодом.
             {
-                string phone = string.IsNullOrWhiteSpace(emp.Phone) ? "" : $", тел. {emp.Phone}";
-                string address = string.IsNullOrWhiteSpace(emp.Address) ? "" : $", {emp.Address}";
-                listBox1.Items.Add(
-                    $"#{emp.Id} — {emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}{phone}{address}");
+                listBox1.Items.Add(FormatEmployeeLine(emp));
             }
 
             // Подвал в поиске не рисуем — средняя зарплата считается по ВСЕМ сотрудникам, а не по найденным
