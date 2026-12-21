@@ -57,6 +57,30 @@ namespace EmployeeManager.WinForms
         {
             btnEdit.Enabled = listBox1.Items.Count > 0;
         }
+        // Достаёт Id сотрудника из выделенной строки ("#3 — Иванов...").
+        // Возвращает false, если ничего не выделено или строка не про сотрудника
+        private bool TryGetSelectedEmployeeId(out int id)
+        {
+            id = 0;
+
+            if (listBox1.SelectedIndex < 0)
+            {
+                MessageBox.Show("Выберите сотрудника в списке");
+                return false;
+            }
+
+            string firstToken = (listBox1.SelectedItem.ToString() ?? "").Split(' ')[0];
+
+            if (!firstToken.StartsWith("#") ||
+                !int.TryParse(firstToken.Substring(1), out id))
+            {
+                MessageBox.Show("Выберите строку с сотрудником, а не заголовок или итоговую строку");
+                return false;
+            }
+
+            return true;
+        }
+
 
         private void textBox3_TextChanged(object sender, EventArgs e)
         {
@@ -116,25 +140,14 @@ namespace EmployeeManager.WinForms
 
         private void btnDelete_Click(object sender, EventArgs e)
         {
-            // 1. Защита: ничего не выделено
-            if (listBox1.SelectedIndex == -1)
-            {
-                MessageBox.Show("Выберите сотрудника в списке");
+            // Выделение и разбор строки — теперь общий метод (см. TryGetSelectedEmployeeId)
+            //Новый метод TryGetSelectedEmployeeId делает ровно то же самое, что раньше делали эти куски: проверяет выделение
+            //и возвращает true/false. out int id — это способ метода «отдать» найденный Id наружу: после строчки
+            //if (!TryGetSelectedEmployeeId(out int id)) переменная id уже заполнена, и весь дальнейший код пользуется ею, как раньше.
+            //А return в строчке if (!...) return; означает: если проверка не прошла (метод вернул false и сам уже показал сообщение) —
+            //выходим из обработчика и ничего не делаем.
+            if (!TryGetSelectedEmployeeId(out int id))
                 return;
-            }
-
-            // 2. Берём текст выделенной строки и отрезаем первый фрагмент до пробела
-            string line = listBox1.SelectedItem.ToString() ?? "";
-            string firstToken = line.Split(' ')[0]; // для "#3 — Иванов..." это будет "#3"
-
-            // 3. Проверяем, что фрагмент — решётка + число
-            if (!firstToken.StartsWith("#") ||
-                !int.TryParse(firstToken.Substring(1), out int id))
-            {
-                MessageBox.Show("Выберите строку с сотрудником, а не заголовок или итоговую строку");
-                return;
-            }
-
             // 4. Подтверждение: вопрос с кнопками Да и Нет
             var answer = MessageBox.Show(
                 "Подтвердите удаление сотрудника",
@@ -160,20 +173,13 @@ namespace EmployeeManager.WinForms
 
         private void btnEdit_Click(object sender, EventArgs e)
         {
-            if (listBox1.SelectedIndex < 0)
-            {
-                MessageBox.Show("Сначала выберите сотрудника в списке");
+            //Новый метод TryGetSelectedEmployeeId делает ровно то же самое, что раньше делали эти куски:
+            //проверяет выделение и возвращает true/false. out int id — это способ метода «отдать» найденный Id наружу:
+            //после строчки if (!TryGetSelectedEmployeeId(out int id)) переменная id уже заполнена, и весь дальнейший код
+            //пользуется ею, как раньше. А return в строчке if (!...) return; означает: если проверка не прошла (метод вернул
+            //false и сам уже показал сообщение) — выходим из обработчика и ничего не делаем.
+            if (!TryGetSelectedEmployeeId(out int id))
                 return;
-            }
-
-            string firstToken = (listBox1.SelectedItem.ToString() ?? "").Split(' ')[0];
-
-            if (!firstToken.StartsWith("#") ||
-                !int.TryParse(firstToken.Substring(1), out int id))
-            {
-                MessageBox.Show("Выберите строку с сотрудником, а не заголовок или итоговую строку");
-                return;
-            }
 
             try
             {
@@ -260,22 +266,13 @@ namespace EmployeeManager.WinForms
 
         private void btnCard_Click(object sender, EventArgs e)
         {
-            // 1. Защита: ничего не выделено
-            if (listBox1.SelectedIndex == -1)
-            {
-                MessageBox.Show("Выберите сотрудника в списке");
+            //Новый метод TryGetSelectedEmployeeId делает ровно то же самое, что раньше делали эти куски:
+            //проверяет выделение и возвращает true/false. out int id — это способ метода «отдать» найденный Id наружу:
+            //после строчки if (!TryGetSelectedEmployeeId(out int id)) переменная id уже заполнена, и весь дальнейший код
+            //пользуется ею, как раньше. А return в строчке if (!...) return; означает: если проверка не прошла (метод вернул
+            //false и сам уже показал сообщение) — выходим из обработчика и ничего не делаем.
+            if (!TryGetSelectedEmployeeId(out int id)) 
                 return;
-            }
-
-            // 2. Достаём Id из строки — тот же ритуал, что в "Изменить" и "Удалить"
-            string firstToken = (listBox1.SelectedItem.ToString() ?? "").Split(' ')[0];
-
-            if (!firstToken.StartsWith("#") ||
-                !int.TryParse(firstToken.Substring(1), out int id))
-            {
-                MessageBox.Show("Выберите строку с сотрудником, а не заголовок или итоговую строку");
-                return;
-            }
 
             try
             {
