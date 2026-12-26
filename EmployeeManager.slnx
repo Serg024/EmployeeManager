@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="../EmployeeManager.Tests/EmployeeManager.Tests.csproj" Id="0c9c96e8-237c-4467-9b28-e1f075980d59" />
   <Project Path="EmployeeManager.csproj" />
   <Project Path="WinForms-проект/EmployeeManager.WinForms.csproj" Id="1773a67f-7d32-4754-818a-22f1098687a1" />
 </Solution>
