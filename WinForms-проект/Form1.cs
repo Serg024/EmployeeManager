@@ -81,22 +81,6 @@ namespace EmployeeManager.WinForms
             return true;
         }
 
-
-        private void textBox3_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
-        private void label1_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void txtSalary_TextChanged(object sender, EventArgs e)
-        {
-
-        }
-
         private void btnAdd_Click(object sender, EventArgs e)
         {
             if (!decimal.TryParse(txtSalary.Text.Trim().Replace('.', ','), out decimal salary))
@@ -198,18 +182,6 @@ namespace EmployeeManager.WinForms
                 MessageBox.Show("Сотрудник не найден");
             }
         }
-
-
-        private void button2_Click(object sender, EventArgs e)
-        {
-
-        }
-
-        private void Form1_Load(object sender, EventArgs e) //- метод стал пустым
-        {
-            //listBox1.SelectedIndexChanged += listBox1_SelectedIndexChanged; - перенесли в конструктор (вверху файла)
-        }
-
         private void listBox1_SelectedIndexChanged(object sender, EventArgs e)
         {
             // Пользователь щёлкнул по другой строке — предыдущее редактирование отменяем

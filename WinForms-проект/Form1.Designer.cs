@@ -86,7 +86,6 @@
             txtSalary.Name = "txtSalary";
             txtSalary.Size = new Size(387, 27);
             txtSalary.TabIndex = 3;
-            txtSalary.TextChanged += txtSalary_TextChanged;
             // 
             // txtFullName
             // 
@@ -94,7 +93,6 @@
             txtFullName.Name = "txtFullName";
             txtFullName.Size = new Size(387, 27);
             txtFullName.TabIndex = 4;
-            txtFullName.TextChanged += textBox3_TextChanged;
             // 
             // btnAdd
             // 
@@ -114,7 +112,6 @@
             label1.Size = new Size(45, 20);
             label1.TabIndex = 6;
             label1.Text = "ФИО:";
-            label1.Click += label1_Click;
             // 
             // label2
             // 
@@ -171,7 +168,6 @@
             btnEdit.TabIndex = 12;
             btnEdit.Text = "Изменить данные";
             btnEdit.UseVisualStyleBackColor = true;
-            btnEdit.Click += button2_Click;
             // 
             // txtPhone
             // 
@@ -308,7 +304,6 @@
             Controls.Add(button1);
             Controls.Add(listBox1);
             Name = "Form1";
-            Load += Form1_Load;
             ResumeLayout(false);
             PerformLayout();
         }

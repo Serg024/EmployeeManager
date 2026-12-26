@@ -30,8 +30,10 @@ namespace EmployeeManager.WinForms
             txtPhone.Text = emp.Phone;
             txtAbout.Text = emp.About;
         }
+        // Зарплата, разобранная при успешном сохранении карточки
+        private decimal _salary;
 
-        
+
         private void btnCardSave_Click(object sender, EventArgs e)
         {
             if (!decimal.TryParse(txtSalary.Text.Trim().Replace('.', ','), out decimal salary))
@@ -39,6 +41,7 @@ namespace EmployeeManager.WinForms
                 MessageBox.Show("Зарплата должна быть числом, например 50000 или 50000,50");
                 return;
             }
+            _salary = salary; // ← НОВАЯ СТРОЧКА: запоминаем разобранное число
 
             DialogResult = DialogResult.OK; // сообщаем Form1: "всё в порядке" — и закрываемся
         }
@@ -46,7 +49,6 @@ namespace EmployeeManager.WinForms
         // Готовый сотрудник из того, что сейчас в полях карточки
         public Employee GetEmployee()
         {
-            decimal.TryParse(txtSalary.Text.Trim().Replace('.', ','), out decimal salary);
             if (!DateTime.TryParse(txtHireDate.Text, out DateTime hireDate))
                 hireDate = DateTime.Now; // страховка на случай испорченной даты
 
@@ -54,7 +56,7 @@ namespace EmployeeManager.WinForms
             {
                 FullName = txtFullName.Text,
                 Position = txtPosition.Text,
-                Salary = salary,
+                Salary = _salary,        // ← читаем запомненное, а не разбираем заново
                 HireDate = hireDate,
                 Address = txtAddress.Text,
                 Phone = txtPhone.Text,

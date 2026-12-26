@@ -54,10 +54,6 @@ public class EmployeeService
     {
         Validate(fullName, position, salary);   // вызов 1 одного и того же метода Validate
 
-        if (string.IsNullOrWhiteSpace(fullName))
-            throw new ArgumentException("ФИО не может быть пустым");
-        if (salary < 0)
-            throw new ArgumentException("Зарплата не может быть отрицательной");
         if (about.Length > 200)
             throw new ArgumentException("Характеристика не может быть длиннее 200 символов");
 
@@ -76,16 +72,12 @@ public class EmployeeService
     /// <summary>
     /// Изменяет данные существующего сотрудника. Проверки те же, что и при добавлении —
     /// данные сотрудника обязаны быть корректными независимо от того, как они попали в систему.
-    /// Дублирование проверок с AddEmployee сознательное: когда их станет больше,
-    /// вынесем в общий приватный метод Validate.
     /// </summary>
     public void UpdateEmployee(int id, string fullName, string position, decimal salary, DateTime hireDate,
                            string address = "", string phone = "", string about = "")
     {
         Validate(fullName, position, salary);   // вызов 2 одного и того же метода Validate
 
-        if (string.IsNullOrWhiteSpace(fullName))
-            throw new ArgumentException("ФИО не может быть пустым");
         if (about.Length > 200)
             throw new ArgumentException("Характеристика не может быть длиннее 200 символов");
 
