@@ -54,6 +54,7 @@
             btnClearSearch = new Button();
             btnCard = new Button();
             buttonExport = new Button();
+            buttonPrint = new Button();
             SuspendLayout();
             // 
             // listBox1
@@ -266,7 +267,7 @@
             // 
             // btnCard
             // 
-            btnCard.Location = new Point(957, 438);
+            btnCard.Location = new Point(957, 436);
             btnCard.Name = "btnCard";
             btnCard.Size = new Size(212, 29);
             btnCard.TabIndex = 24;
@@ -276,7 +277,7 @@
             // 
             // buttonExport
             // 
-            buttonExport.Location = new Point(957, 521);
+            buttonExport.Location = new Point(957, 489);
             buttonExport.Name = "buttonExport";
             buttonExport.Size = new Size(212, 29);
             buttonExport.TabIndex = 25;
@@ -284,11 +285,22 @@
             buttonExport.UseVisualStyleBackColor = true;
             buttonExport.Click += buttonExport_Click;
             // 
+            // buttonPrint
+            // 
+            buttonPrint.Location = new Point(959, 532);
+            buttonPrint.Name = "buttonPrint";
+            buttonPrint.Size = new Size(210, 29);
+            buttonPrint.TabIndex = 26;
+            buttonPrint.Text = "Печать списка";
+            buttonPrint.UseVisualStyleBackColor = true;
+            buttonPrint.Click += buttonPrint_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1296, 573);
+            Controls.Add(buttonPrint);
             Controls.Add(buttonExport);
             Controls.Add(btnCard);
             Controls.Add(btnClearSearch);
@@ -348,5 +360,6 @@
         private Button btnClearSearch;
         private Button btnCard;
         private Button buttonExport;
+        private Button buttonPrint;
     }
 }

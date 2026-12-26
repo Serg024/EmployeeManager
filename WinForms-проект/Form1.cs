@@ -1,6 +1,7 @@
 using EmployeeManager.Models;
 using EmployeeManager.Repositories;
 using EmployeeManager.Services;
+using System.Drawing.Printing;
 
 namespace EmployeeManager.WinForms
 {
@@ -298,6 +299,37 @@ namespace EmployeeManager.WinForms
                     "Ошибка экспорта",
                     MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
+        }
+
+        private void buttonPrint_Click(object sender, EventArgs e)
+        {
+            // Готовим строки заранее — за один раз, без обращения к сервису во время печати
+            var lines = EmployeeTextPrinter.GetPrintLines(_service.GetAllEmployees());
+
+            var doc = new PrintDocument();
+
+            // Поля страницы: 15 мм сверху/снизу и 10 мм слева/справа (в сотых долях дюйма)
+            doc.DefaultPageSettings.Margins = new Margins(40, 40, 60, 60);
+
+
+            // Windows вызывает этот метод для КАЖДОЙ страницы — наш код только рисует
+            doc.PrintPage += (s, args) =>
+            {
+                var font = new Font("Times New Roman", 12);
+                float y = args.MarginBounds.Top;
+
+                foreach (var line in lines)
+                {
+                    args.Graphics.DrawString(line, font, Brushes.Black,
+                        args.MarginBounds.Left, y);
+                    y += font.GetHeight(args.Graphics);
+                }
+            };
+
+            // Сначала предпросмотр — печатать вслепую плохая привычка
+            using var preview = new PrintPreviewDialog();
+            preview.Document = doc;
+            preview.ShowDialog();
         }
 
     }
