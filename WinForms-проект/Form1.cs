@@ -214,7 +214,7 @@ namespace EmployeeManager.WinForms
 
             if (found.Count == 0)
             {
-                lblCount.Text = $"По запросу «{query}» ничего не найдено:"; 
+                lblCount.Text = $"По запросу «{query}» ничего не найдено:";
                 UpdateEditButtonState();   // ← вот она, новая строка
                 return; // список пуст — рисовать больше нечего
             }
@@ -243,7 +243,7 @@ namespace EmployeeManager.WinForms
             //после строчки if (!TryGetSelectedEmployeeId(out int id)) переменная id уже заполнена, и весь дальнейший код
             //пользуется ею, как раньше. А return в строчке if (!...) return; означает: если проверка не прошла (метод вернул
             //false и сам уже показал сообщение) — выходим из обработчика и ничего не делаем.
-            if (!TryGetSelectedEmployeeId(out int id)) 
+            if (!TryGetSelectedEmployeeId(out int id))
                 return;
 
             try
@@ -271,6 +271,34 @@ namespace EmployeeManager.WinForms
 
         }
 
+        private void buttonExport_Click(object sender, EventArgs e)
+        {
+            // 1. Спрашиваем у пользователя, куда сохранить
+            using var dialog = new SaveFileDialog();
+            dialog.Filter = "Файлы Excel (*.xlsx)|*.xlsx";
+            dialog.FileName = $"Сотрудники_{DateTime.Now:yyyy-MM-dd}.xlsx";
+            dialog.Title = "Куда сохранить список сотрудников";
+
+            if (dialog.ShowDialog() != DialogResult.OK)
+                return; // пользователь передумал — тихо выходим, ничего не делаем
+
+            // 2. Передаём работу экспортеру — форма не знает, как устроен Excel
+            try
+            {
+                ExcelExporter.Export(_service.GetAllEmployees(), dialog.FileName);
+                MessageBox.Show(
+                    $"Список сохранён в файл:\n{dialog.FileName}",
+                    "Экспорт завершён",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show(
+                    $"Не удалось сохранить файл:\n{ex.Message}",
+                    "Ошибка экспорта",
+                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
 
     }
 

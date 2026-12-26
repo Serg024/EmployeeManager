@@ -53,6 +53,7 @@
             label8 = new Label();
             btnClearSearch = new Button();
             btnCard = new Button();
+            buttonExport = new Button();
             SuspendLayout();
             // 
             // listBox1
@@ -255,7 +256,7 @@
             // 
             // btnClearSearch
             // 
-            btnClearSearch.Location = new Point(957, 388);
+            btnClearSearch.Location = new Point(957, 393);
             btnClearSearch.Name = "btnClearSearch";
             btnClearSearch.Size = new Size(212, 29);
             btnClearSearch.TabIndex = 23;
@@ -265,7 +266,7 @@
             // 
             // btnCard
             // 
-            btnCard.Location = new Point(957, 470);
+            btnCard.Location = new Point(957, 438);
             btnCard.Name = "btnCard";
             btnCard.Size = new Size(212, 29);
             btnCard.TabIndex = 24;
@@ -273,11 +274,22 @@
             btnCard.UseVisualStyleBackColor = true;
             btnCard.Click += btnCard_Click;
             // 
+            // buttonExport
+            // 
+            buttonExport.Location = new Point(957, 521);
+            buttonExport.Name = "buttonExport";
+            buttonExport.Size = new Size(212, 29);
+            buttonExport.TabIndex = 25;
+            buttonExport.Text = "Экспорт списка в Excel";
+            buttonExport.UseVisualStyleBackColor = true;
+            buttonExport.Click += buttonExport_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1296, 573);
+            Controls.Add(buttonExport);
             Controls.Add(btnCard);
             Controls.Add(btnClearSearch);
             Controls.Add(label8);
@@ -335,5 +347,6 @@
         private Label label8;
         private Button btnClearSearch;
         private Button btnCard;
+        private Button buttonExport;
     }
 }
