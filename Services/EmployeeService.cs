@@ -149,6 +149,22 @@ public class EmployeeService
             .OrderBy(p => p, StringComparer.CurrentCulture)
             .ToList();
     }
+    /// <summary>
+    /// Фильтрует список сразу по всем критериям: должность ("" — любая),
+    /// диапазон зарплаты (null — граница не задана).
+    /// </summary>
+    public List<Employee> Filter(string position, decimal? minSalary, decimal? maxSalary)
+    {
+        var result = FilterByPosition(position);
+
+        if (minSalary.HasValue)
+            result = result.Where(e => e.Salary >= minSalary.Value).ToList();
+
+        if (maxSalary.HasValue)
+            result = result.Where(e => e.Salary <= maxSalary.Value).ToList();
+
+        return result;
+    }
 
 
 }

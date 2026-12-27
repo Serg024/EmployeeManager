@@ -331,14 +331,53 @@ namespace EmployeeManager.WinForms
         }
 
         // ► НОВОЕ: применение фильтра по должности
+        // Разбирает поле зарплаты: пустое — граница не задана, число — граница.
+        // Возвращает false, если в поле написана ерунда вместо числа
+        private bool TryParseOptionalSalary(string text, out decimal? value)
+        {
+            value = null;
+            text = text.Trim().Replace('.', ',');   // и точку, и запятую принимаем — как в «Добавить»
+
+            if (text.Length == 0)
+                return true; // поле пустое — это не ошибка, просто границы нет
+
+            if (decimal.TryParse(text, out decimal parsed))
+            {
+                value = parsed;
+                return true;
+            }
+
+            return false; // не число и не пусто — пусть пользователь исправит
+        }
+
         private void btnApplyFilter_Click(object sender, EventArgs e)
         {
-            // «(все)» или ничего не выбрано — фильтр снят, показываем всех
+            // 1. Должность: «(все)» или пусто — фильтр снят
             string position = cmbFilterPosition.SelectedIndex <= 0
                 ? ""
                 : cmbFilterPosition.SelectedItem.ToString();
 
-            var filtered = _service.FilterByPosition(position);
+            // 2. Границы зарплаты: пусто — границы нет
+            if (!TryParseOptionalSalary(txtSalaryMin.Text, out decimal? minSalary))
+            {
+                MessageBox.Show("«Зарплата от» должна быть числом или пустым полем");
+                return;
+            }
+            if (!TryParseOptionalSalary(txtSalaryMax.Text, out decimal? maxSalary))
+            {
+                MessageBox.Show("«Зарплата до» должна быть числом или пустым полем");
+                return;
+            }
+
+            // 3. Оба заполнены, но перепутаны местами — сразу говорим
+            if (minSalary.HasValue && maxSalary.HasValue && minSalary > maxSalary)
+            {
+                MessageBox.Show("«Зарплата от» не может быть больше «до»");
+                return;
+            }
+
+            // 4. Вся фильтрация — одним вызовом сервиса
+            var filtered = _service.Filter(position, minSalary, maxSalary);
 
             listBox1.Items.Clear();
 
@@ -355,6 +394,7 @@ namespace EmployeeManager.WinForms
 
             UpdateEditButtonState();
         }
+
 
         // ► НОВОЕ: сброс фильтра — знакомый трюк, «Показать» как обычный метод
         private void btnResetFilter_Click(object sender, EventArgs e)

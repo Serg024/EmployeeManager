@@ -59,6 +59,11 @@
             btnApplyFilter = new Button();
             label9 = new Label();
             btnResetFilter = new Button();
+            txtSalaryMin = new TextBox();
+            txtSalaryMax = new TextBox();
+            label10 = new Label();
+            label11 = new Label();
+            label12 = new Label();
             SuspendLayout();
             // 
             // listBox1
@@ -234,14 +239,14 @@
             // 
             // txtSearch
             // 
-            txtSearch.Location = new Point(867, 316);
+            txtSearch.Location = new Point(844, 316);
             txtSearch.Name = "txtSearch";
             txtSearch.Size = new Size(197, 27);
             txtSearch.TabIndex = 20;
             // 
             // btnSearch
             // 
-            btnSearch.Location = new Point(894, 354);
+            btnSearch.Location = new Point(870, 354);
             btnSearch.Name = "btnSearch";
             btnSearch.Size = new Size(153, 29);
             btnSearch.TabIndex = 21;
@@ -253,7 +258,7 @@
             // 
             label8.AutoSize = true;
             label8.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 204);
-            label8.Location = new Point(903, 290);
+            label8.Location = new Point(871, 290);
             label8.Name = "label8";
             label8.Size = new Size(147, 20);
             label8.TabIndex = 22;
@@ -261,7 +266,7 @@
             // 
             // btnClearSearch
             // 
-            btnClearSearch.Location = new Point(867, 393);
+            btnClearSearch.Location = new Point(844, 395);
             btnClearSearch.Name = "btnClearSearch";
             btnClearSearch.Size = new Size(197, 29);
             btnClearSearch.TabIndex = 23;
@@ -271,7 +276,7 @@
             // 
             // btnCard
             // 
-            btnCard.Location = new Point(867, 437);
+            btnCard.Location = new Point(844, 438);
             btnCard.Name = "btnCard";
             btnCard.Size = new Size(197, 29);
             btnCard.TabIndex = 24;
@@ -281,7 +286,7 @@
             // 
             // buttonExport
             // 
-            buttonExport.Location = new Point(878, 487);
+            buttonExport.Location = new Point(854, 481);
             buttonExport.Name = "buttonExport";
             buttonExport.Size = new Size(176, 29);
             buttonExport.TabIndex = 25;
@@ -291,7 +296,7 @@
             // 
             // buttonPrint
             // 
-            buttonPrint.Location = new Point(878, 532);
+            buttonPrint.Location = new Point(852, 529);
             buttonPrint.Name = "buttonPrint";
             buttonPrint.Size = new Size(179, 29);
             buttonPrint.TabIndex = 26;
@@ -302,14 +307,14 @@
             // cmbFilterPosition
             // 
             cmbFilterPosition.FormattingEnabled = true;
-            cmbFilterPosition.Location = new Point(1085, 315);
+            cmbFilterPosition.Location = new Point(1071, 315);
             cmbFilterPosition.Name = "cmbFilterPosition";
             cmbFilterPosition.Size = new Size(191, 28);
             cmbFilterPosition.TabIndex = 27;
             // 
             // btnApplyFilter
             // 
-            btnApplyFilter.Location = new Point(1099, 354);
+            btnApplyFilter.Location = new Point(1101, 463);
             btnApplyFilter.Name = "btnApplyFilter";
             btnApplyFilter.Size = new Size(159, 29);
             btnApplyFilter.TabIndex = 28;
@@ -320,26 +325,75 @@
             // 
             label9.AutoSize = true;
             label9.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 204);
-            label9.Location = new Point(1099, 290);
+            label9.Location = new Point(1088, 290);
             label9.Name = "label9";
-            label9.Size = new Size(157, 20);
+            label9.Size = new Size(179, 20);
             label9.TabIndex = 29;
-            label9.Text = "Фильтр по данным :";
+            label9.Text = "Фильтр по должности :";
             // 
             // btnResetFilter
             // 
-            btnResetFilter.Location = new Point(1099, 393);
+            btnResetFilter.Location = new Point(1101, 515);
             btnResetFilter.Name = "btnResetFilter";
             btnResetFilter.Size = new Size(157, 29);
             btnResetFilter.TabIndex = 30;
             btnResetFilter.Text = "Сбросить фильтр";
             btnResetFilter.UseVisualStyleBackColor = true;
             // 
+            // txtSalaryMin
+            // 
+            txtSalaryMin.Location = new Point(1110, 377);
+            txtSalaryMin.Name = "txtSalaryMin";
+            txtSalaryMin.Size = new Size(150, 27);
+            txtSalaryMin.TabIndex = 31;
+            // 
+            // txtSalaryMax
+            // 
+            txtSalaryMax.Location = new Point(1110, 413);
+            txtSalaryMax.Name = "txtSalaryMax";
+            txtSalaryMax.Size = new Size(150, 27);
+            txtSalaryMax.TabIndex = 32;
+            // 
+            // label10
+            // 
+            label10.AutoSize = true;
+            label10.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 204);
+            label10.Location = new Point(1090, 350);
+            label10.Name = "label10";
+            label10.Size = new Size(163, 20);
+            label10.TabIndex = 33;
+            label10.Text = "Фильтр по зарплате :";
+            // 
+            // label11
+            // 
+            label11.AutoSize = true;
+            label11.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 204);
+            label11.Location = new Point(1070, 416);
+            label11.Name = "label11";
+            label11.Size = new Size(35, 20);
+            label11.TabIndex = 34;
+            label11.Text = "до :";
+            // 
+            // label12
+            // 
+            label12.AutoSize = true;
+            label12.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 204);
+            label12.Location = new Point(1072, 380);
+            label12.Name = "label12";
+            label12.Size = new Size(33, 20);
+            label12.TabIndex = 35;
+            label12.Text = "от :";
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1296, 573);
+            Controls.Add(label12);
+            Controls.Add(label11);
+            Controls.Add(label10);
+            Controls.Add(txtSalaryMax);
+            Controls.Add(txtSalaryMin);
             Controls.Add(btnResetFilter);
             Controls.Add(label9);
             Controls.Add(btnApplyFilter);
@@ -409,5 +463,10 @@
         private Button btnApplyFilter;
         private Label label9;
         private Button btnResetFilter;
+        private TextBox txtSalaryMin;
+        private TextBox txtSalaryMax;
+        private Label label10;
+        private Label label11;
+        private Label label12;
     }
 }
