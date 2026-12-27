@@ -55,6 +55,10 @@
             btnCard = new Button();
             buttonExport = new Button();
             buttonPrint = new Button();
+            cmbFilterPosition = new ComboBox();
+            btnApplyFilter = new Button();
+            label9 = new Label();
+            btnResetFilter = new Button();
             SuspendLayout();
             // 
             // listBox1
@@ -230,14 +234,14 @@
             // 
             // txtSearch
             // 
-            txtSearch.Location = new Point(957, 318);
+            txtSearch.Location = new Point(867, 316);
             txtSearch.Name = "txtSearch";
-            txtSearch.Size = new Size(217, 27);
+            txtSearch.Size = new Size(197, 27);
             txtSearch.TabIndex = 20;
             // 
             // btnSearch
             // 
-            btnSearch.Location = new Point(977, 353);
+            btnSearch.Location = new Point(894, 354);
             btnSearch.Name = "btnSearch";
             btnSearch.Size = new Size(153, 29);
             btnSearch.TabIndex = 21;
@@ -249,7 +253,7 @@
             // 
             label8.AutoSize = true;
             label8.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 204);
-            label8.Location = new Point(977, 290);
+            label8.Location = new Point(903, 290);
             label8.Name = "label8";
             label8.Size = new Size(147, 20);
             label8.TabIndex = 22;
@@ -257,9 +261,9 @@
             // 
             // btnClearSearch
             // 
-            btnClearSearch.Location = new Point(957, 393);
+            btnClearSearch.Location = new Point(867, 393);
             btnClearSearch.Name = "btnClearSearch";
-            btnClearSearch.Size = new Size(212, 29);
+            btnClearSearch.Size = new Size(197, 29);
             btnClearSearch.TabIndex = 23;
             btnClearSearch.Text = "Возврат к общему списку";
             btnClearSearch.UseVisualStyleBackColor = true;
@@ -267,9 +271,9 @@
             // 
             // btnCard
             // 
-            btnCard.Location = new Point(957, 436);
+            btnCard.Location = new Point(867, 437);
             btnCard.Name = "btnCard";
-            btnCard.Size = new Size(212, 29);
+            btnCard.Size = new Size(197, 29);
             btnCard.TabIndex = 24;
             btnCard.Text = "Карточка сотрудника";
             btnCard.UseVisualStyleBackColor = true;
@@ -277,9 +281,9 @@
             // 
             // buttonExport
             // 
-            buttonExport.Location = new Point(957, 489);
+            buttonExport.Location = new Point(878, 487);
             buttonExport.Name = "buttonExport";
-            buttonExport.Size = new Size(212, 29);
+            buttonExport.Size = new Size(176, 29);
             buttonExport.TabIndex = 25;
             buttonExport.Text = "Экспорт списка в Excel";
             buttonExport.UseVisualStyleBackColor = true;
@@ -287,19 +291,59 @@
             // 
             // buttonPrint
             // 
-            buttonPrint.Location = new Point(959, 532);
+            buttonPrint.Location = new Point(878, 532);
             buttonPrint.Name = "buttonPrint";
-            buttonPrint.Size = new Size(210, 29);
+            buttonPrint.Size = new Size(179, 29);
             buttonPrint.TabIndex = 26;
             buttonPrint.Text = "Печать списка";
             buttonPrint.UseVisualStyleBackColor = true;
             buttonPrint.Click += buttonPrint_Click;
+            // 
+            // cmbFilterPosition
+            // 
+            cmbFilterPosition.FormattingEnabled = true;
+            cmbFilterPosition.Location = new Point(1085, 315);
+            cmbFilterPosition.Name = "cmbFilterPosition";
+            cmbFilterPosition.Size = new Size(191, 28);
+            cmbFilterPosition.TabIndex = 27;
+            // 
+            // btnApplyFilter
+            // 
+            btnApplyFilter.Location = new Point(1099, 354);
+            btnApplyFilter.Name = "btnApplyFilter";
+            btnApplyFilter.Size = new Size(159, 29);
+            btnApplyFilter.TabIndex = 28;
+            btnApplyFilter.Text = "Применить фильтр";
+            btnApplyFilter.UseVisualStyleBackColor = true;
+            // 
+            // label9
+            // 
+            label9.AutoSize = true;
+            label9.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 204);
+            label9.Location = new Point(1099, 290);
+            label9.Name = "label9";
+            label9.Size = new Size(157, 20);
+            label9.TabIndex = 29;
+            label9.Text = "Фильтр по данным :";
+            // 
+            // btnResetFilter
+            // 
+            btnResetFilter.Location = new Point(1099, 393);
+            btnResetFilter.Name = "btnResetFilter";
+            btnResetFilter.Size = new Size(157, 29);
+            btnResetFilter.TabIndex = 30;
+            btnResetFilter.Text = "Сбросить фильтр";
+            btnResetFilter.UseVisualStyleBackColor = true;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1296, 573);
+            Controls.Add(btnResetFilter);
+            Controls.Add(label9);
+            Controls.Add(btnApplyFilter);
+            Controls.Add(cmbFilterPosition);
             Controls.Add(buttonPrint);
             Controls.Add(buttonExport);
             Controls.Add(btnCard);
@@ -361,5 +405,9 @@
         private Button btnCard;
         private Button buttonExport;
         private Button buttonPrint;
+        private ComboBox cmbFilterPosition;
+        private Button btnApplyFilter;
+        private Label label9;
+        private Button btnResetFilter;
     }
 }

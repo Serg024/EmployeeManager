@@ -23,8 +23,22 @@ namespace EmployeeManager.WinForms
             btnDelete.Click += btnDelete_Click;
             btnEdit.Click += btnEdit_Click;   // вот она, новая прописка для кнопки "Изменить"
             listBox1.SelectedIndexChanged += listBox1_SelectedIndexChanged;   // переехала сюда
+            btnApplyFilter.Click += btnApplyFilter_Click;   // фильтр по должности
+            btnResetFilter.Click += btnResetFilter_Click;   // сброс фильтра
 
             UpdateEditButtonState(); // при старте список пуст — кнопка неактивна
+
+            FillPositionFilter(); // ► НОВОЕ: наполняем ComboBox должностями при старте
+        }
+
+        // ► НОВОЕ: наполняет ComboBox должностями от сервиса (форма не знает их сама)
+        private void FillPositionFilter()
+        {
+            cmbFilterPosition.Items.Clear();
+            cmbFilterPosition.Items.Add("(все)");   // первый пункт = фильтр снят
+            foreach (var position in _service.GetPositions())
+                cmbFilterPosition.Items.Add(position);
+            cmbFilterPosition.SelectedIndex = 0;
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -126,11 +140,6 @@ namespace EmployeeManager.WinForms
         private void btnDelete_Click(object sender, EventArgs e)
         {
             // Выделение и разбор строки — теперь общий метод (см. TryGetSelectedEmployeeId)
-            //Новый метод TryGetSelectedEmployeeId делает ровно то же самое, что раньше делали эти куски: проверяет выделение
-            //и возвращает true/false. out int id — это способ метода «отдать» найденный Id наружу: после строчки
-            //if (!TryGetSelectedEmployeeId(out int id)) переменная id уже заполнена, и весь дальнейший код пользуется ею, как раньше.
-            //А return в строчке if (!...) return; означает: если проверка не прошла (метод вернул false и сам уже показал сообщение) —
-            //выходим из обработчика и ничего не делаем.
             if (!TryGetSelectedEmployeeId(out int id))
                 return;
             // 4. Подтверждение: вопрос с кнопками Да и Нет
@@ -158,11 +167,6 @@ namespace EmployeeManager.WinForms
 
         private void btnEdit_Click(object sender, EventArgs e)
         {
-            //Новый метод TryGetSelectedEmployeeId делает ровно то же самое, что раньше делали эти куски:
-            //проверяет выделение и возвращает true/false. out int id — это способ метода «отдать» найденный Id наружу:
-            //после строчки if (!TryGetSelectedEmployeeId(out int id)) переменная id уже заполнена, и весь дальнейший код
-            //пользуется ею, как раньше. А return в строчке if (!...) return; означает: если проверка не прошла (метод вернул
-            //false и сам уже показал сообщение) — выходим из обработчика и ничего не делаем.
             if (!TryGetSelectedEmployeeId(out int id))
                 return;
 
@@ -239,11 +243,6 @@ namespace EmployeeManager.WinForms
 
         private void btnCard_Click(object sender, EventArgs e)
         {
-            //Новый метод TryGetSelectedEmployeeId делает ровно то же самое, что раньше делали эти куски:
-            //проверяет выделение и возвращает true/false. out int id — это способ метода «отдать» найденный Id наружу:
-            //после строчки if (!TryGetSelectedEmployeeId(out int id)) переменная id уже заполнена, и весь дальнейший код
-            //пользуется ею, как раньше. А return в строчке if (!...) return; означает: если проверка не прошла (метод вернул
-            //false и сам уже показал сообщение) — выходим из обработчика и ничего не делаем.
             if (!TryGetSelectedEmployeeId(out int id))
                 return;
 
@@ -311,7 +310,6 @@ namespace EmployeeManager.WinForms
             // Поля страницы: 15 мм сверху/снизу и 10 мм слева/справа (в сотых долях дюйма)
             doc.DefaultPageSettings.Margins = new Margins(40, 40, 60, 60);
 
-
             // Windows вызывает этот метод для КАЖДОЙ страницы — наш код только рисует
             doc.PrintPage += (s, args) =>
             {
@@ -332,9 +330,42 @@ namespace EmployeeManager.WinForms
             preview.ShowDialog();
         }
 
+        // ► НОВОЕ: применение фильтра по должности
+        private void btnApplyFilter_Click(object sender, EventArgs e)
+        {
+            // «(все)» или ничего не выбрано — фильтр снят, показываем всех
+            string position = cmbFilterPosition.SelectedIndex <= 0
+                ? ""
+                : cmbFilterPosition.SelectedItem.ToString();
+
+            var filtered = _service.FilterByPosition(position);
+
+            listBox1.Items.Clear();
+
+            if (filtered.Count == 0)
+            {
+                lblCount.Text = "По фильтру ничего не найдено:";
+            }
+            else
+            {
+                lblCount.Text = $"Показано сотрудников — {filtered.Count}:";
+                foreach (var emp in filtered)
+                    listBox1.Items.Add(FormatEmployeeLine(emp));
+            }
+
+            UpdateEditButtonState();
+        }
+
+        // ► НОВОЕ: сброс фильтра — знакомый трюк, «Показать» как обычный метод
+        private void btnResetFilter_Click(object sender, EventArgs e)
+        {
+            button1_Click(sender, e);
+        }
+
     }
 
 }
+
 
 
 

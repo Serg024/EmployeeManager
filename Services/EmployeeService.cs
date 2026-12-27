@@ -110,5 +110,46 @@ public class EmployeeService
     /// </summary>
     public decimal AverageSalary() =>
         _repository.GetAll().Count == 0 ? 0 : _repository.GetAll().Average(e => e.Salary);
+
+    /// <summary>
+    /// Возвращает список сотрудников с указанной должностью (без учёта регистра).
+    /// Пустая строка или null — весь список (фильтр «снят»).
+    /// </summary>
+    public List<Employee> FilterByPosition(string position)
+    {
+        if (string.IsNullOrWhiteSpace(position))
+            return GetAllEmployees(); // фильтр не задан — показываем всех
+
+        return _repository.GetAll()
+            .Where(e => e.Position.Equals(position.Trim(),
+                         StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Возвращает сотрудников, чья зарплата входит в диапазон [min, max].
+    /// </summary>
+    public List<Employee> FilterBySalary(decimal min, decimal max)
+    {
+        if (min > max)
+            throw new ArgumentException("Минимум не может быть больше максимума");
+
+        return _repository.GetAll()
+            .Where(e => e.Salary >= min && e.Salary <= max)
+            .ToList();
+    }
+    /// <summary>
+    /// Возвращает уникальные должности всех сотрудников (без повторов, по алфавиту).
+    /// </summary>
+    public List<string> GetPositions()
+    {
+        return _repository.GetAll()
+            .Select(e => e.Position)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(p => p, StringComparer.CurrentCulture)
+            .ToList();
+    }
+
+
 }
 
