@@ -402,6 +402,42 @@ namespace EmployeeManager.WinForms
             button1_Click(sender, e);
         }
 
+        private void btnSort_Click(object sender, EventArgs e)
+        {
+            // 1. Выбираем вариант сортировки — вся логика в сервисе
+            List<Employee>? sorted = null;
+
+            switch (cmbSort.SelectedItem?.ToString())
+            {
+                case "По фамилии":
+                    sorted = _service.SortByFullName();
+                    break;
+                case "По зарплате (по возрастанию)":
+                    sorted = _service.SortBySalary(false);
+                    break;
+                case "По зарплате (по убыванию)":
+                    sorted = _service.SortBySalary(true);
+                    break;
+            }
+
+            // 2. Ничего не выбрано — вежливо просим выбрать и выходим
+            if (sorted == null)
+            {
+                MessageBox.Show("Выберите вариант сортировки.",
+                    "Сортировка", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            // 3. Тот же рецепт отрисовки, что в button1_Click и фильтре
+            lblCount.Text = $"Сортировка «{cmbSort.SelectedItem}» — сотрудников {sorted.Count}:";
+            listBox1.Items.Clear();
+
+            foreach (var emp in sorted)
+                listBox1.Items.Add(FormatEmployeeLine(emp));
+
+            UpdateEditButtonState();
+        }
+
     }
 
 }

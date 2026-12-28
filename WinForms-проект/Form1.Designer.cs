@@ -64,6 +64,9 @@
             label10 = new Label();
             label11 = new Label();
             label12 = new Label();
+            cmbSort = new ComboBox();
+            btnSort = new Button();
+            label13 = new Label();
             SuspendLayout();
             // 
             // listBox1
@@ -314,7 +317,7 @@
             // 
             // btnApplyFilter
             // 
-            btnApplyFilter.Location = new Point(1101, 463);
+            btnApplyFilter.Location = new Point(1103, 449);
             btnApplyFilter.Name = "btnApplyFilter";
             btnApplyFilter.Size = new Size(159, 29);
             btnApplyFilter.TabIndex = 28;
@@ -333,7 +336,7 @@
             // 
             // btnResetFilter
             // 
-            btnResetFilter.Location = new Point(1101, 515);
+            btnResetFilter.Location = new Point(1101, 487);
             btnResetFilter.Name = "btnResetFilter";
             btnResetFilter.Size = new Size(157, 29);
             btnResetFilter.TabIndex = 30;
@@ -384,11 +387,43 @@
             label12.TabIndex = 35;
             label12.Text = "от :";
             // 
+            // cmbSort
+            // 
+            cmbSort.FormattingEnabled = true;
+            cmbSort.Items.AddRange(new object[] { "По фамилии", "По зарплате (по возрастанию)", "По зарплате (по убыванию)" });
+            cmbSort.Location = new Point(658, 491);
+            cmbSort.Name = "cmbSort";
+            cmbSort.Size = new Size(151, 28);
+            cmbSort.TabIndex = 36;
+            // 
+            // btnSort
+            // 
+            btnSort.Location = new Point(658, 529);
+            btnSort.Name = "btnSort";
+            btnSort.Size = new Size(153, 29);
+            btnSort.TabIndex = 37;
+            btnSort.Text = "Сортировать";
+            btnSort.UseVisualStyleBackColor = true;
+            btnSort.Click += btnSort_Click;
+            // 
+            // label13
+            // 
+            label13.AutoSize = true;
+            label13.Font = new Font("Segoe UI", 9F, FontStyle.Bold, GraphicsUnit.Point, 204);
+            label13.Location = new Point(660, 458);
+            label13.Name = "label13";
+            label13.Size = new Size(103, 20);
+            label13.TabIndex = 38;
+            label13.Text = "Сортировка :";
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(8F, 20F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(1296, 573);
+            Controls.Add(label13);
+            Controls.Add(btnSort);
+            Controls.Add(cmbSort);
             Controls.Add(label12);
             Controls.Add(label11);
             Controls.Add(label10);
@@ -468,5 +503,8 @@
         private Label label10;
         private Label label11;
         private Label label12;
+        private ComboBox cmbSort;
+        private Button btnSort;
+        private Label label13;
     }
 }

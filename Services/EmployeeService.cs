@@ -165,7 +165,32 @@ public class EmployeeService
 
         return result;
     }
+    /// <summary>
+    /// Возвращает всех сотрудников по алфавиту (по фамилии/имени).
+    /// Хранилище не меняет — это то же «представление», что и фильтр.
+    /// </summary>
+    public List<Employee> SortByFullName()
+    {
+        return _repository.GetAll()
+            .OrderBy(e => e.FullName)
+            .ToList();
+    }
 
+    /// <summary>
+    /// Возвращает всех сотрудников по зарплате.
+    /// descending = false — от меньшей к большей, true — наоборот.
+    /// </summary>
+    public List<Employee> SortBySalary(bool descending)
+    {
+        if (descending)
+            return _repository.GetAll()
+                .OrderByDescending(e => e.Salary)
+                .ToList();
+
+        return _repository.GetAll()
+            .OrderBy(e => e.Salary)
+            .ToList();
+    }
 
 }
 
