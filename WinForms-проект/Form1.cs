@@ -404,39 +404,51 @@ namespace EmployeeManager.WinForms
 
         private void btnSort_Click(object sender, EventArgs e)
         {
-            // 1. Выбираем вариант сортировки — вся логика в сервисе
-            List<Employee>? sorted = null;
-
-            switch (cmbSort.SelectedItem?.ToString())
+            // 1. Вариант сортировки
+            string? sortBy = cmbSort.SelectedItem?.ToString() switch
             {
-                case "По фамилии":
-                    sorted = _service.SortByFullName();
-                    break;
-                case "По зарплате (по возрастанию)":
-                    sorted = _service.SortBySalary(false);
-                    break;
-                case "По зарплате (по убыванию)":
-                    sorted = _service.SortBySalary(true);
-                    break;
-            }
+                "По фамилии" => "name",
+                "По зарплате (по возрастанию)" => "salaryAsc",
+                "По зарплате (по убыванию)" => "salaryDesc",
+                _ => null
+            };
 
-            // 2. Ничего не выбрано — вежливо просим выбрать и выходим
-            if (sorted == null)
+            if (sortBy == null)
             {
                 MessageBox.Show("Выберите вариант сортировки.",
                     "Сортировка", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
 
-            // 3. Тот же рецепт отрисовки, что в button1_Click и фильтре
-            lblCount.Text = $"Сортировка «{cmbSort.SelectedItem}» — сотрудников {sorted.Count}:";
+            // 2. Критерии фильтра — с экрана, те же, что у «Применить фильтр»
+            string position = cmbFilterPosition.SelectedIndex <= 0
+                ? ""
+                : cmbFilterPosition.SelectedItem.ToString();
+
+            if (!TryParseOptionalSalary(txtSalaryMin.Text, out decimal? minSalary))
+            {
+                MessageBox.Show("«Зарплата от» должна быть числом или пустым полем");
+                return;
+            }
+            if (!TryParseOptionalSalary(txtSalaryMax.Text, out decimal? maxSalary))
+            {
+                MessageBox.Show("«Зарплата до» должна быть числом или пустым полем");
+                return;
+            }
+
+            // 3. Один запрос: фильтр + сортировка
+            var result = _service.Filter(position, minSalary, maxSalary, sortBy);
+
+            // 4. Отрисовка — тот же рецепт
+            lblCount.Text = $"Сортировка «{cmbSort.SelectedItem}» — сотрудников {result.Count}:";
             listBox1.Items.Clear();
 
-            foreach (var emp in sorted)
+            foreach (var emp in result)
                 listBox1.Items.Add(FormatEmployeeLine(emp));
 
             UpdateEditButtonState();
         }
+
 
     }
 

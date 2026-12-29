@@ -150,21 +150,39 @@ public class EmployeeService
             .ToList();
     }
     /// <summary>
-    /// Фильтрует список сразу по всем критериям: должность ("" — любая),
-    /// диапазон зарплаты (null — граница не задана).
+    /// Фильтр + сортировка одним запросом.
+    /// Пустая позиция и null-границы означают «без фильтра по этому критерию».
+    /// sortBy: null — не сортировать; "name" — по имени; "salaryAsc" / "salaryDesc" — по зарплате.
     /// </summary>
-    public List<Employee> Filter(string position, decimal? minSalary, decimal? maxSalary)
+    public List<Employee> Filter(string position, decimal? minSalary,
+    decimal? maxSalary, string? sortBy = null)
     {
-        var result = FilterByPosition(position);
+        // 1. Фильтруем — та же логика, что и раньше
+        var query = _repository.GetAll().AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(position))
+            query = query.Where(e => e.Position == position);
 
         if (minSalary.HasValue)
-            result = result.Where(e => e.Salary >= minSalary.Value).ToList();
+            query = query.Where(e => e.Salary >= minSalary.Value);
 
         if (maxSalary.HasValue)
-            result = result.Where(e => e.Salary <= maxSalary.Value).ToList();
+            query = query.Where(e => e.Salary <= maxSalary.Value);
 
-        return result;
+        // 2. Сортируем — в зависимости от варианта
+        switch (sortBy)
+        {
+            case "name":
+                return query.OrderBy(e => e.FullName).ToList();
+            case "salaryAsc":
+                return query.OrderBy(e => e.Salary).ToList();
+            case "salaryDesc":
+                return query.OrderByDescending(e => e.Salary).ToList();
+            default:
+                return query.ToList();   // сортировка не задана — просто фильтр
+        }
     }
+
     /// <summary>
     /// Возвращает всех сотрудников по алфавиту (по фамилии/имени).
     /// Хранилище не меняет — это то же «представление», что и фильтр.
