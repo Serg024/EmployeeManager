@@ -44,22 +44,13 @@ namespace EmployeeManager.WinForms
         private void button1_Click(object sender, EventArgs e)
         {
             var employees = _service.GetAllEmployees();
-            listBox1.Items.Clear();
 
-            // Шапка
-            lblCount.Text = $"Всего сотрудников — {employees.Count}:";
+            ShowEmployees(employees, $"Всего сотрудников — {employees.Count}:");
 
-            // Перечисление
-            foreach (var emp in employees)
-            {
-                listBox1.Items.Add(FormatEmployeeLine(emp));
-            }
-
-            // Подвал
             listBox1.Items.Add($"——— Средняя зарплата: {_service.AverageSalary():0.00} ₽ ———");
-
-            UpdateEditButtonState();//при старте список пуст — кнопка неактивна
         }
+
+
         // Собирает строку списка из сотрудника — единый формат для всех мест отрисовки
         private string FormatEmployeeLine(Employee emp)
         {
@@ -67,6 +58,19 @@ namespace EmployeeManager.WinForms
             string address = string.IsNullOrWhiteSpace(emp.Address) ? "" : $", {emp.Address}";
             return $"#{emp.Id} — {emp.FullName} — {emp.Position}, {emp.Salary:0.00} ₽, принят(а) {emp.HireDate:dd.MM.yyyy}{phone}{address}";
         }
+        // Рисует список сотрудников: очистка, шапка, строки, состояние кнопки «Изменить».
+        // Единый рецепт для всех мест, где показывается список
+        private void ShowEmployees(List<Employee> employees, string header)
+        {
+            lblCount.Text = header;
+            listBox1.Items.Clear();
+
+            foreach (var emp in employees)
+                listBox1.Items.Add(FormatEmployeeLine(emp));
+
+            UpdateEditButtonState();
+        }
+
         // Кнопка «Изменить» активна только когда есть что выбирать
         private void UpdateEditButtonState()
         {
@@ -215,24 +219,14 @@ namespace EmployeeManager.WinForms
 
             var found = _service.SearchByName(query);
 
-            listBox1.Items.Clear();
-
+            // Ничего не найдено — показываем пустой список с честной шапкой
             if (found.Count == 0)
             {
-                lblCount.Text = $"По запросу «{query}» ничего не найдено:";
-                UpdateEditButtonState();   // ← вот она, новая строка
-                return; // список пуст — рисовать больше нечего
+                ShowEmployees(found, $"По запросу «{query}» ничего не найдено:");
+                return;
             }
 
-            lblCount.Text = $"Найдено сотрудников — {found.Count}:";
-
-            foreach (var emp in found) //телефон и адрес в поиске теперь не могут разъехаться с основным списком в принципе, потому что рисуются одним кодом.
-            {
-                listBox1.Items.Add(FormatEmployeeLine(emp));
-            }
-            UpdateEditButtonState();   // ← вот она, вторая строка
-
-            // Подвал в поиске не рисуем — средняя зарплата считается по ВСЕМ сотрудникам, а не по найденным
+            ShowEmployees(found, $"Найдено сотрудников — {found.Count}:");
         }
 
         private void btnClearSearch_Click(object sender, EventArgs e)
@@ -379,22 +373,12 @@ namespace EmployeeManager.WinForms
             // 4. Вся фильтрация — одним вызовом сервиса
             var filtered = _service.Filter(position, minSalary, maxSalary);
 
-            listBox1.Items.Clear();
-
-            if (filtered.Count == 0)
-            {
-                lblCount.Text = "По фильтру ничего не найдено:";
-            }
-            else
-            {
-                lblCount.Text = $"Показано сотрудников — {filtered.Count}:";
-                foreach (var emp in filtered)
-                    listBox1.Items.Add(FormatEmployeeLine(emp));
-            }
-
-            UpdateEditButtonState();
+            // 5. Отрисовка — общий рецепт; пустой результат ShowEmployees обработает сам
+            ShowEmployees(filtered,
+                filtered.Count == 0
+                    ? "По фильтру ничего не найдено:"
+                    : $"Показано сотрудников — {filtered.Count}:");
         }
-
 
         // ► НОВОЕ: сброс фильтра — знакомый трюк, «Показать» как обычный метод
         private void btnResetFilter_Click(object sender, EventArgs e)
@@ -420,7 +404,7 @@ namespace EmployeeManager.WinForms
                 return;
             }
 
-            // 2. Критерии фильтра — с экрана, те же, что у «Применить фильтр»
+            // 2. Критерии фильтра — с экрана, как в btnApplyFilter_Click
             string position = cmbFilterPosition.SelectedIndex <= 0
                 ? ""
                 : cmbFilterPosition.SelectedItem.ToString();
@@ -439,16 +423,9 @@ namespace EmployeeManager.WinForms
             // 3. Один запрос: фильтр + сортировка
             var result = _service.Filter(position, minSalary, maxSalary, sortBy);
 
-            // 4. Отрисовка — тот же рецепт
-            lblCount.Text = $"Сортировка «{cmbSort.SelectedItem}» — сотрудников {result.Count}:";
-            listBox1.Items.Clear();
-
-            foreach (var emp in result)
-                listBox1.Items.Add(FormatEmployeeLine(emp));
-
-            UpdateEditButtonState();
+            // 4. Отрисовка — общий рецепт
+            ShowEmployees(result, $"Сортировка «{cmbSort.SelectedItem}» — сотрудников {result.Count}:");
         }
-
 
     }
 
